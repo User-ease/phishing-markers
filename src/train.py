@@ -27,11 +27,11 @@ def load_split(name):
 
 
 def url_table(df):
-    return pd.DataFrame([url_features(u) for u in df["urls"]])
+    return pd.DataFrame([url_features(u) for u in df["urls"]], index=df.index)
 
 
 def sender_table(df):
-    return pd.DataFrame([sender_features(s) for s in df["sender"]])
+    return pd.DataFrame([sender_features(s) for s in df["sender"]], index=df.index)
 
 
 def numeric_table(df):

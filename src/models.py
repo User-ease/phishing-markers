@@ -97,6 +97,9 @@ class GeneralModel(BaseModel):
         import pandas as pd
 
         self.num_cols = list(num_df.columns)
+        self.vec.fit(texts)
+        num = pd.DataFrame(num_df).reindex(columns=self.num_cols, fill_value=0)
+        self.scaler.fit(num.values)
         X = sparse.hstack([self.vec.transform(texts), self._num(num_df)])
         self.clf.fit(X, y)
         return self
