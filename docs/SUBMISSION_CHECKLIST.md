@@ -1,6 +1,14 @@
 # Submission checklist
 
-## 1. Topic approval e-mail (send to the instructor; replaces placeholders)
+## 1. Topic approval (record)
+
+**Status: confirmed by the instructor via Moodle** (reported by the team
+lead, Arsen Aitayev, 2026-12-11). No approval e-mail needs to be sent; the
+draft below is kept only as a record of topic, hypothesis and data.
+
+- [x] Topic approved (Moodle, per team lead, 2026-12-11)
+- [ ] Team lead: paste the Moodle approval reference here when uploading:
+      ________
 
 **Subject:** Project topic approval — Link, Text or Sender? Which Markers Detect Phishing Emails Best
 
@@ -35,9 +43,6 @@ documentation. Experimental results were executed and verified by running
 the pipeline; each member checks and defends their own part.
 
 Please let us know if the topic is approved.
-
-- [ ] Sent to the instructor (record date/recipient here):
-- [ ] Approval received (record date here):
 
 ## 2. AI disclosure statement (for the report / Moodle upload)
 
@@ -85,8 +90,10 @@ commits without assistance.
   `python -m scripts.run_grid --only classical`; smoke fallback automatic).
 - [x] Portable Colab notebook `Phishing_Markers_Colab.ipynb`.
 - [x] `python -m pytest -q` — 24 passed, 1 skipped (local venv, 2026-12-11).
-- [ ] Branch pushed / PR opened (done by the committer of this file's
-  commit — verify on GitHub).
+- [x] Branch pushed, draft PR #1 opened
+      (https://github.com/User-ease/phishing-markers/pull/1); merge decision
+      is the team's.
 - [ ] A1–A4 uploads in Moodle at weeks 2/4/7/9; midterm (week 5) and final
-  (week 10) submissions in English.
+  (week 10) submissions in English. (Uploads are done by the team lead;
+  content artifacts are ready in this repository.)
 - [ ] Each member rehearses their own defence part.
