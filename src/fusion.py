@@ -1,38 +1,30 @@
-"""Сравнение способов объединения специалистов.
-
-Специалисты предсказывают вероятности класса 1; мы сравниваем:
-- одну общую модель (в models.GeneralModel);
-- сумму с постоянными весами;
-- сумму с обучаемыми весами (stacking на валидации).
-"""
+"""Combine scores with explicit availability for each specialist."""
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 
-def fixed_sum(probas, weights=None):
-    """Среднее вероятностей (постоянные веса)."""
-    probas = [np.asarray(p) for p in probas]
-    if weights is None:
-        weights = [1.0 / len(probas)] * len(probas)
-    total = np.zeros_like(probas[0])
-    for p, w in zip(probas, weights):
-        total += w * p
-    return total
+def fixed_mean(scores):
+    scores = np.asarray(scores, dtype=float)
+    available = np.isfinite(scores)
+    count = available.sum(axis=1)
+    total = np.where(available, scores, 0.0).sum(axis=1)
+    return np.divide(total, count, out=np.full(len(scores), np.nan), where=count > 0)
 
 
 class Stacker:
-    """Обучаемые веса: LogReg поверх вероятностей специалистов."""
+    def __init__(self):
+        self.clf = LogisticRegression(max_iter=500, solver="lbfgs")
 
-    def __init__(self, seed=0):
-        self.seed = seed
-        self.clf = LogisticRegression(max_iter=1000, random_state=seed)
-
-    def fit(self, probas, y):
-        X = np.column_stack([np.asarray(p) for p in probas])
-        self.clf.fit(X, y)
+    def fit(self, scores, y):
+        self.clf.fit(self._input(scores), y)
         return self
 
-    def predict(self, probas):
-        X = np.column_stack([np.asarray(p) for p in probas])
-        return self.clf.predict_proba(X)[:, 1]
+    def predict(self, scores):
+        return self.clf.predict_proba(self._input(scores))[:, 1]
+
+    @staticmethod
+    def _input(scores):
+        scores = np.asarray(scores, dtype=float)
+        available = np.isfinite(scores)
+        return np.column_stack((np.where(available, scores, 0.0), available))

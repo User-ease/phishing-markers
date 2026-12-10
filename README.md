@@ -1,49 +1,34 @@
-# Phishing markers: Link, Text or Sender?
+# Link, Text or Sender? Which Markers Detect Phishing Emails Best?
 
-Курсовой проект по курсу «Deep Learning in Cybersecurity» (AITU, 2026–2027).
-Команда: Арсен Айтаев, Alan Ekhlakov, Aidos Suyundik (GitHub-аккаунты соавторов — позже).
-Гипотеза: маркеры ссылок, текста и отправителя по-разному работают при
-переносе между источниками писем и при искажениях (маскировка ссылок,
-отсутствие отправителя). Сравниваем три специалиста и общую модель, а также
-способы их объединения.
+Course project for Deep Learning in Cybersecurity at Astana IT University, 2026–2027. Team members are Arsen Aitayev, Alan Ekhlakov and Aidos Suyundik.
 
-## Архитектура
+We measure how much email text, URL features and sender features contribute when all markers are present, when some are missing and when the source corpus changes. The current public corpus provides binary source labels for a mixture of spam and phishing. Benchmark scores refer to those labels.
 
-- **Baseline / текстовый специалист:** TF-IDF (1–2-граммы) по маскированному
-  тексту + логистическая регрессия (`TextModel`).
-- **Специалист по ссылкам:** логистическая регрессия на признаках ссылок
-  (`FeatureModel` на `url_features`), обучение и оценка только на письмах
-  со ссылками.
-- **Специалист по отправителю:** то же на признаках отправителя
-  (`sender_features`), только на письмах с отправителем.
-- **Общая модель:** TF-IDF текста + масштабированные табличные признаки в
-  одном LogReg (`GeneralModel`).
-- **Объединение:** сумма с постоянными весами и обучаемый stacks
-  (`fusion.py`) — сравниваются на подмножестве, где есть все маркеры.
+## Run in Google Colab
 
-## Структура
+Open the portable `Phishing_Markers_Colab.ipynb` using **File → Upload notebook**. Use a standard CPU runtime. **Runtime → Run all** prepares the pinned corpus, runs the tests, evaluates the classical models and source holdouts, trains the PyTorch models on three seeds, and exports the JSON reports in a ZIP.
 
-- `src/markers.py` — маскировка ссылок и флаги покрытия
-- `src/features.py` — признаки по группам маркеров
-- `src/models.py` — модели с единым интерфейсом fit/predict_proba/save
-- `src/fusion.py` — объединение специалистов
-- `src/train.py` — единая точка запуска; `src/evaluate.py` — метрики
-- `scripts/prepare_data.py` — подготовка данных в `data/`
-- `scripts/run_grid.py` — все модели x три сида
-- `tests/` — тесты маркеров и признаков
-- `notebooks/` — блокноты для Colab
+The notebook carries the project source. It uses the PyTorch that comes with the Colab runtime and installs the other pinned dependencies in a runtime-local environment. Keep `MODE = "full"` for the experiment or set `MODE = "smoke"` for an integration check. Completed suites can be reused in the same runtime.
 
-## Запуск
+Build a fresh copy after edits by running:
 
-В Colab: открыть `notebooks/01_baseline.ipynb` (File → Open → GitHub или
-Upload) и Runtime → Run all. Репозиторий публичный, блокнот клонирует его сам.
+```bash
+python -m scripts.build_colab Phishing_Markers_Colab.ipynb
+```
 
-Локально: `pip install -r requirements.txt`, затем
-`python -m scripts.prepare_data`, `python -m src.train --all --seed 0`,
-`pytest tests/`.
+## Local checks
 
-## Данные
+Install the project requirements into a Python environment. PyTorch is needed for the neural suite and can be installed using the [official PyTorch instructions](https://pytorch.org/get-started/locally/).
 
-Основной набор: `amrithanandini/phishing-email-rich-dataset-v2`
-(63 323 train / 15 831 test; источники ceas, enron, spamassassin, ling, nazario).
-Готовые файлы, модели и результаты в `data/`, `models/`, `results/` в git не хранятся.
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m scripts.prepare_data
+python -m scripts.run_grid --quick --only classical
+python -m scripts.run_grid --quick --only transfer
+python -m scripts.demo --models results/verified/smoke/classical_models.joblib
+```
+
+The preparation script uses the [pinned dataset revision](https://huggingface.co/datasets/amrithanandini/phishing-email-rich-dataset-v2/tree/8063e4a0f6f5d6ebffcbdc339e2e3001cf9b71b1). For an offline run, enable `HF_HUB_OFFLINE=1` after caching that revision. `--legacy-cache` reads the original columns from the two local prepared Parquets and records that input choice separately.
+
+`scripts.run_grid --only neural --quick` checks the PyTorch path on the small sample. Omitting `--quick` enables full experiments. Metrics and model artifacts are local to `results/verified/`. See the [research and review handoff](docs/RESEARCH_HANDOFF.md) for the protocol, label semantics, literature and review tasks.

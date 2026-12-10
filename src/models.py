@@ -1,109 +1,120 @@
-"""Модели с единым интерфейсом: fit / predict_proba / save / load.
+"""Classical baselines and reusable feature-family selectors."""
 
-Каждая модель — тонкая обёртка над sklearn, чтобы train.py и fusion.py
-не зависели от того, какая внутри логистическая регрессия или что дальше.
-"""
-
-from __future__ import annotations
-
-import joblib
+import numpy as np
 from scipy import sparse
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-
-class BaseModel:
-    name = "base"
-
-    def fit(self, X, y=None):
-        raise NotImplementedError
-
-    def predict_proba(self, X):
-        raise NotImplementedError
-
-    def save(self, path):
-        joblib.dump(self, path)
-        return path
-
-    @staticmethod
-    def load(path):
-        return joblib.load(path)
+from .fusion import Stacker, fixed_mean
 
 
-class FeatureModel(BaseModel):
-    """LogReg на табличных признаках (специалист по ссылкам/отправителю)."""
+def vectorizer():
+    return TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_features=30_000, sublinear_tf=True)
 
-    def __init__(self, seed=0):
-        self.name = "features"
-        self.seed = seed
-        self.cols = None
-        self.clf = LogisticRegression(max_iter=3000, random_state=seed)
 
-    def fit(self, X, y):
-        import pandas as pd
+def numeric_table(frame, drop=()):
+    return frame.loc[:, [
+        col for col in frame if col.startswith(("url_", "snd_")) and
+        not any(col.startswith(prefix) for prefix in drop)
+    ]]
 
-        self.cols = list(X.columns)
-        self.clf.fit(X.values, y)
+
+class FeatureModel:
+    """Train only where the selected feature family is present."""
+
+    def __init__(self, prefix, availability):
+        self.prefix = prefix
+        self.availability = availability
+        self.scaler = StandardScaler()
+        self.clf = LogisticRegression(max_iter=500, solver="lbfgs")
+        self.fitted = False
+
+    def _input(self, frame):
+        return frame.loc[frame[self.availability], frame.columns.str.startswith(self.prefix)]
+
+    def fit(self, frame):
+        y = frame.loc[frame[self.availability], "label"]
+        if y.nunique() == 2:
+            self.clf.fit(self.scaler.fit_transform(self._input(frame)), y)
+            self.fitted = True
         return self
 
-    def predict_proba(self, X):
-        import pandas as pd
+    def predict(self, frame):
+        scores = np.full(len(frame), np.nan)
+        if self.fitted and frame[self.availability].any():
+            scores[frame[self.availability].to_numpy()] = self.clf.predict_proba(
+                self.scaler.transform(self._input(frame))
+            )[:, 1]
+        return scores
 
-        X = pd.DataFrame(X).reindex(columns=self.cols, fill_value=0)
-        return self.clf.predict_proba(X.values)
 
-
-class TextModel(BaseModel):
-    """TF-IDF по маскированному тексту + LogReg (baseline и текстовый специалист)."""
-
-    def __init__(self, seed=0, max_features=50000, min_df=5):
-        self.name = "text"
-        self.seed = seed
-        self.vec = TfidfVectorizer(
-            ngram_range=(1, 2), min_df=min_df, max_features=max_features
-        )
-        self.clf = LogisticRegression(max_iter=2000, random_state=seed)
+class TextModel:
+    def __init__(self):
+        self.vec = vectorizer()
+        self.clf = LogisticRegression(max_iter=500, solver="lbfgs")
 
     def fit(self, texts, y):
-        self.vec.fit(texts)
-        self.clf.fit(self.vec.transform(texts), y)
+        self.clf.fit(self.vec.fit_transform(texts), y)
         return self
 
-    def predict_proba(self, texts):
-        return self.clf.predict_proba(self.vec.transform(texts))
+    def predict(self, texts):
+        return self.clf.predict_proba(self.vec.transform(texts))[:, 1]
 
 
-class GeneralModel(BaseModel):
-    """Одна модель снизу: TF-IDF текста + масштабированные табличные признаки."""
-
-    def __init__(self, seed=0, max_features=50000, min_df=5):
-        self.name = "general"
-        self.seed = seed
-        self.vec = TfidfVectorizer(
-            ngram_range=(1, 2), min_df=min_df, max_features=max_features
-        )
+class GeneralModel:
+    def __init__(self):
         self.scaler = StandardScaler()
-        self.clf = LogisticRegression(max_iter=2000, random_state=seed)
-        self.num_cols = None
+        self.clf = LogisticRegression(max_iter=500, solver="lbfgs")
 
-    def _num(self, num_df):
-        import pandas as pd
-
-        num_df = pd.DataFrame(num_df).reindex(columns=self.num_cols, fill_value=0)
-        return sparse.csr_matrix(self.scaler.transform(num_df.values))
-
-    def fit(self, texts, num_df, y):
-        import pandas as pd
-
-        self.num_cols = list(num_df.columns)
-        self.vec.fit(texts)
-        num = pd.DataFrame(num_df).reindex(columns=self.num_cols, fill_value=0)
-        self.scaler.fit(num.values)
-        X = sparse.hstack([self.vec.transform(texts), self._num(num_df)])
-        self.clf.fit(X, y)
+    def fit(self, text_features, numbers, y):
+        numbers = self.scaler.fit_transform(numbers)
+        self.clf.fit(self._combine(text_features, numbers), y)
         return self
 
-    def predict_proba(self, texts, num_df):
-        X = sparse.hstack([self.vec.transform(texts), self._num(num_df)])
-        return self.clf.predict_proba(X)
+    def predict(self, text_features, numbers):
+        numbers = self.scaler.transform(numbers)
+        return self.clf.predict_proba(self._combine(text_features, numbers))[:, 1]
+
+    @staticmethod
+    def _combine(text_features, numbers):
+        return sparse.hstack((text_features, sparse.csr_matrix(numbers)), format="csr")
+
+
+BASELINE = ("text", "links", "sender", "general", "fixed_mean", "stacked")
+ABLATIONS = {"general_without_links": ("url_",), "general_without_sender": ("snd_",)}
+
+
+class ClassicalStudy:
+    """Fit the three specialists and the fusion methods with disjoint roles."""
+
+    def __init__(self, train, blend, ablations=False):
+        self.text = TextModel().fit(train["text_masked"], train["label"])
+        self.links = FeatureModel("url_", "has_links").fit(train)
+        self.sender = FeatureModel("snd_", "has_sender").fit(train)
+        train_text = self.encode(train)
+        self.general = GeneralModel().fit(train_text, numeric_table(train), train["label"])
+        self.ablations = {
+            name: GeneralModel().fit(train_text, numeric_table(train, drop), train["label"])
+            for name, drop in ABLATIONS.items() if ablations
+        }
+        self.stacker = Stacker().fit(self.experts(blend, self.encode(blend)), blend["label"])
+
+    def encode(self, frame):
+        return self.text.vec.transform(frame["text_masked"])
+
+    def experts(self, frame, encoded):
+        return np.column_stack((self.text.clf.predict_proba(encoded)[:, 1],
+                                self.links.predict(frame), self.sender.predict(frame)))
+
+    def predict(self, frame, encoded=None, include_ablations=False):
+        if encoded is None:
+            encoded = self.encode(frame)
+        experts = self.experts(frame, encoded)
+        scores = {name: experts[:, index] for index, name in enumerate(BASELINE[:3])}
+        scores.update(general=self.general.predict(encoded, numeric_table(frame)),
+                      fixed_mean=fixed_mean(experts), stacked=self.stacker.predict(experts))
+        if include_ablations:
+            for name, model in self.ablations.items():
+                scores[name] = model.predict(encoded, numeric_table(frame, ABLATIONS[name]))
+        return scores

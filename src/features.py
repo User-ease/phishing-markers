@@ -6,18 +6,32 @@ pd.DataFrame из списка словарей собирается без пр
 """
 
 import math
-import re
 from collections import Counter
+from ipaddress import ip_address
+from urllib.parse import urlsplit
 
-from .markers import as_url_list
+from .markers import as_url_list, parse_sender
 
-# Публичные почтовые домены: фишинг чаще с корпоративного домена.
+# Public providers are a feature with no assumed direction of effect.
 POPULAR_DOMAINS = {
     "gmail.com", "yahoo.com", "hotmail.com", "outlook.com",
     "aol.com", "icloud.com", "mail.ru", "yandex.ru", "gmx.com",
 }
 
-IP_RE = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
+def _hostname(url):
+    try:
+        parsed = urlsplit(url if "://" in url or url.startswith("//") else "//" + url)
+        return (parsed.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return ""
+
+
+def _is_ip(hostname):
+    try:
+        ip_address(hostname)
+        return True
+    except ValueError:
+        return False
 
 
 def _entropy(s):
@@ -31,17 +45,11 @@ def _entropy(s):
 def url_features(urls):
     """Признаки списка ссылок письма."""
     us = as_url_list(urls)
-    hosts = []
-    for u in us:
-        rest = u.split("//", 1)[-1]
-        host = re.split(r"[/?#]", rest, 1)[0]
-        host = host.split("@")[-1].split(":")[0].lower()
-        hosts.append(host)
-    live = [h for h in hosts if h]
+    live = [host for u in us if (host := _hostname(u))]
     lengths = [len(u) for u in us]
     return {
         "url_n": len(us),
-        "url_has_ip": int(any(IP_RE.match(h) for h in live)),
+        "url_has_ip": int(any(_is_ip(h) for h in live)),
         "url_max_len": max(lengths) if lengths else 0,
         "url_mean_len": (sum(lengths) / len(lengths)) if lengths else 0.0,
         "url_n_hosts": len(set(live)),
@@ -51,20 +59,20 @@ def url_features(urls):
 
 def sender_features(sender):
     """Признаки строки отправителя; при отсутствии — snd_missing=1 и нули."""
-    s = str(sender or "").strip()
-    if not s or s.lower() == "nan":
+    _, address = parse_sender(sender)
+    if not address:
         return {
             "snd_missing": 1,
             "snd_len": 0, "snd_dom_len": 0, "snd_digits": 0,
             "snd_hyphens": 0, "snd_entropy": 0.0, "snd_popular": 0,
         }
-    domain = s.rpartition("@")[2] or s
+    domain = address.rpartition("@")[2]
     return {
         "snd_missing": 0,
-        "snd_len": len(s),
+        "snd_len": len(address),
         "snd_dom_len": len(domain),
-        "snd_digits": sum(c.isdigit() for c in s),
-        "snd_hyphens": s.count("-"),
+        "snd_digits": sum(c.isdigit() for c in address),
+        "snd_hyphens": address.count("-"),
         "snd_entropy": round(_entropy(domain), 4),
         "snd_popular": int(domain.lower() in POPULAR_DOMAINS),
     }
