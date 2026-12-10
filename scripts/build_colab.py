@@ -52,6 +52,7 @@ from zipfile import ZipFile
 import base64
 import hashlib
 import io
+import os
 import subprocess
 import sys
 
@@ -69,16 +70,21 @@ project = Path.cwd() / ("phishing-markers-" + expected[:12])
 project.mkdir(exist_ok=True)
 with ZipFile(io.BytesIO(bundle)) as source:
     source.extractall(project)
-env = project / ".colab-env"
-python = env / "bin/python"
+python = Path(sys.executable)
+deps = project / ".pydeps"
+package_env = os.environ.copy()
+package_env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(deps), package_env.get("PYTHONPATH"))))
 
 def run(*args):
-    subprocess.run([str(python), *args], cwd=project, check=True)
+    subprocess.run([str(python), *args], cwd=project, env=package_env, check=True)
 """
     install = """
-if not python.exists():
-    subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", str(env)], check=True)
-run("-m", "pip", "install", "--disable-pip-version-check", "-q", "-r", "requirements.txt")
+requirements = project / "requirements.txt"
+stamp = deps / (".installed-" + hashlib.sha256(requirements.read_bytes()).hexdigest())
+if not stamp.is_file():
+    subprocess.run([str(python), "-m", "pip", "install", "--disable-pip-version-check", "-q",
+                    "--target", str(deps), "--upgrade", "-r", str(requirements)], cwd=project, check=True)
+    stamp.touch()
 run("-c", "import torch; print('PyTorch:', torch.__version__, '| experiments use CPU')")
 run("-m", "pytest", "-q")
 """

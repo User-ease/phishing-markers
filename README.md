@@ -8,7 +8,7 @@ We measure how much email text, URL features and sender features contribute when
 
 Open the portable `Phishing_Markers_Colab.ipynb` using **File → Upload notebook**. Use a standard CPU runtime. **Runtime → Run all** prepares the pinned corpus, runs the tests, evaluates the classical models and source holdouts, trains the PyTorch models on three seeds, and exports the JSON reports in a ZIP.
 
-The notebook carries the project source. It uses the PyTorch that comes with the Colab runtime and installs the other pinned dependencies in a runtime-local environment. Keep `MODE = "full"` for the experiment or set `MODE = "smoke"` for an integration check. Completed suites can be reused in the same runtime.
+The notebook carries the project source. It uses the PyTorch that comes with Colab and installs the other pinned dependencies in a project-local package directory in the runtime. Keep `MODE = "full"` for the experiment or set `MODE = "smoke"` for an integration check. Completed suites can be reused in the same runtime.
 
 Build a fresh copy after edits by running:
 
