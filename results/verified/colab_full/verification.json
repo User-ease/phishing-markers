@@ -1,0 +1,59 @@
+{
+  "export_sha256": "7854aae41978a1a9585fd8c634da686a2c8d7eed1291323b2a75faf70be7b0cc",
+  "benchmark_sha256": "4af3061dea592a41f8b68c2182e6b7074169f911851f42ca55a4db033b42fe41",
+  "partition_sizes": {
+    "test": 15829,
+    "train": 47485,
+    "validation": 15829
+  },
+  "exact_text_keys_across_splits": 0,
+  "metric_rows": {
+    "classical": 110,
+    "transfer": 60,
+    "neural": 30
+  },
+  "transfer": [
+    {
+      "source": "ceas",
+      "test": 39153,
+      "labels": 2,
+      "purged": 0,
+      "train": 31991,
+      "inferred_validation": 7999
+    },
+    {
+      "source": "enron",
+      "test": 29758,
+      "labels": 2,
+      "purged": 251,
+      "train": 39307,
+      "inferred_validation": 9827
+    },
+    {
+      "source": "ling",
+      "test": 2859,
+      "labels": 2,
+      "purged": 0,
+      "train": 61027,
+      "inferred_validation": 15257
+    },
+    {
+      "source": "nazario",
+      "test": 1565,
+      "labels": 1,
+      "purged": 0,
+      "train": 62062,
+      "inferred_validation": 15516
+    },
+    {
+      "source": "spamassassin",
+      "test": 5808,
+      "labels": 2,
+      "purged": 216,
+      "train": 58495,
+      "inferred_validation": 14624
+    }
+  ],
+  "neural_training_runs": 6,
+  "scope": "Checks saved reports and actual cohorts. Does not refit models or recompute rank metrics from predictions."
+}

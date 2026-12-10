@@ -6,6 +6,22 @@ We measure how much email text, URL features and sender features contribute when
 
 The full Colab run is complete. See the [results and model-use notes](docs/FULL_RUN_RESULTS.md) for the comparison, error analysis and verification command.
 
+## Documentation
+
+- [Final report (source)](docs/REPORT.md)
+- [Model card](docs/MODEL_CARD.md)
+- [Reviewer checks](docs/REVIEW_CHECKS.md)
+- [Submission checklist](docs/SUBMISSION_CHECKLIST.md) — topic-approval e-mail, AI disclosure, contribution statement
+- [Research handoff](docs/RESEARCH_HANDOFF.md) — protocol, label semantics, related-work matrix
+
+Verified evidence committed for reviewers: `data/verified/manifest.json` and
+`results/verified/colab_full/` (full-run JSON reports + structural verification
+record; these paths are normally git-ignored and were force-added). Large
+parquet/model artifacts stay local and regenerable. Legacy random-split
+results under `results/*.json` and `results/robustness_summary.txt` are kept
+only as an audit reference for the original pipeline — use the verified
+`results/verified/` reports for all course comparisons.
+
 ## Run in Google Colab
 
 Open the portable `Phishing_Markers_Colab.ipynb` using **File → Upload notebook**. Use a standard CPU runtime. **Runtime → Run all** prepares the pinned corpus, runs the tests, evaluates the classical models and source holdouts, trains the PyTorch models on three seeds, and exports the JSON reports in a ZIP.
@@ -29,6 +45,7 @@ python -m scripts.prepare_data
 python -m scripts.run_grid --quick --only classical
 python -m scripts.run_grid --quick --only transfer
 python -m scripts.demo --models results/verified/smoke/classical_models.joblib
+python -m scripts.demo   # uses results/verified/classical_models.joblib if present, else falls back to the smoke artifact with a warning
 ```
 
 The preparation script uses the [pinned dataset revision](https://huggingface.co/datasets/amrithanandini/phishing-email-rich-dataset-v2/tree/8063e4a0f6f5d6ebffcbdc339e2e3001cf9b71b1). For an offline run, enable `HF_HUB_OFFLINE=1` after caching that revision. `--legacy-cache` reads the original columns from the two local prepared Parquets and records that input choice separately.

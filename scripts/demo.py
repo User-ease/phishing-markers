@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import joblib
@@ -23,6 +24,14 @@ def main():
     parser.add_argument("--models", type=Path, default=Path("results/verified/classical_models.joblib"))
     parser.add_argument("--message", type=Path, help="Local JSON with subject, body, sender and optional urls")
     args = parser.parse_args()
+    if not args.models.is_file():
+        smoke = Path("results/verified/smoke/classical_models.joblib")
+        if smoke.is_file():
+            print(f"Full models not found at {args.models}; using smoke models {smoke} "
+                  "(run the full classical suite to train the full artifact).", file=sys.stderr)
+            args.models = smoke
+        else:
+            parser.error(f"models file not found: {args.models} (run scripts.run_grid --only classical first)")
     email = json.loads(args.message.read_text(encoding="utf-8")) if args.message else EXAMPLE
     text = f"{email.get('subject', '')} [SEP] {email.get('body', '')}"
     sender = email.get("sender", "")

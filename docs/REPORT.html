@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Arsen Aitayev, Alan Ekhlakov, Aidos Suyundik" />
+  <title>Link, Text or Sender?</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Link, Text or Sender?</h1>
+<p class="subtitle">Combining a URL model with email-text and sender
+markers — grouped benchmark study</p>
+<p class="author">Arsen Aitayev, Alan Ekhlakov, Aidos Suyundik</p>
+<p class="date">Astana IT University, Deep Learning in Cybersecurity,
+2026-2027</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#introduction-and-hypothesis"
+id="toc-introduction-and-hypothesis">1. Introduction and
+hypothesis</a></li>
+<li><a href="#related-work" id="toc-related-work">2. Related
+work</a></li>
+<li><a href="#data-and-target-semantics"
+id="toc-data-and-target-semantics">3. Data and target semantics</a></li>
+<li><a href="#protocol" id="toc-protocol">4. Protocol</a></li>
+<li><a href="#models" id="toc-models">5. Models</a></li>
+<li><a href="#results" id="toc-results">6. Results</a>
+<ul>
+<li><a href="#main-test-common-cohort"
+id="toc-main-test-common-cohort">6.1 Main test, common cohort</a></li>
+<li><a href="#all-test-emails-and-ablations"
+id="toc-all-test-emails-and-ablations">6.2 All test emails and
+ablations</a></li>
+<li><a href="#neural-comparison" id="toc-neural-comparison">6.3 Neural
+comparison</a></li>
+<li><a href="#transfer-to-held-out-sources"
+id="toc-transfer-to-held-out-sources">6.4 Transfer to held-out
+sources</a></li>
+<li><a href="#missing-markers-at-fixed-thresholds"
+id="toc-missing-markers-at-fixed-thresholds">6.5 Missing markers at
+fixed thresholds</a></li>
+</ul></li>
+<li><a href="#error-analysis" id="toc-error-analysis">7. Error
+analysis</a></li>
+<li><a href="#limitations" id="toc-limitations">8. Limitations</a></li>
+<li><a href="#conclusion" id="toc-conclusion">9. Conclusion</a></li>
+<li><a href="#appendix-a.-reproducibility"
+id="toc-appendix-a.-reproducibility">Appendix A.
+Reproducibility</a></li>
+<li><a href="#appendix-b.-disclosure-and-contributions"
+id="toc-appendix-b.-disclosure-and-contributions">Appendix B. Disclosure
+and contributions</a></li>
+<li><a href="#appendix-c.-thresholds-and-per-source-detail"
+id="toc-appendix-c.-thresholds-and-per-source-detail">Appendix C.
+Thresholds and per-source detail</a></li>
+</ul>
+</nav>
+<h1 id="abstract">Abstract</h1>
+<p>We ask whether adding link and sender features improves Average
+Precision (AP) over strictly redacted email text when all models are
+evaluated on exactly the same messages, and whether any gain survives
+transfer to a held-out source or withholding an optional marker. On a
+grouped, leakage-controlled benchmark of 79,143 emails, the text
+specialist achieves the highest AP on the common both-markers cohort
+(0.999226), ahead of the general logistic regression (0.998788) and
+stacking (0.999134); link (AP 0.832) and sender (0.711) specialists are
+far weaker alone. On all test emails the ordering flips by a negligible
+margin (general 0.998833 vs. text 0.998690), classical ablations that
+drop a feature family change AP by at most 0.0003, and a PyTorch fusion
+beats its text-only twin on one of three seeds (mean ΔAP +0.0003). The
+defensible gains of links and sender appear not in the headline ranking
+score but at fixed operating thresholds and under corpus shift, where
+they are also inconsistent. We therefore report the result as
+conditional: on this benchmark, text dominates; optional markers help or
+hurt depending on cohort, threshold and source.</p>
+<h1 id="introduction-and-hypothesis">1. Introduction and hypothesis</h1>
+<p>Phishing detectors commonly combine three evidence families: what the
+message says, where its links point, and who sent it. Prior work often
+reports a single combined model, which hides whether the extra families
+actually help once the text is properly isolated from them.</p>
+<p><strong>Research question.</strong> Does adding link and sender
+features improve Average Precision over strictly redacted text when
+evaluated on the same messages? As a secondary question, does any gain
+hold on sources excluded from fitting, or when an optional input is
+withheld?</p>
+<p><strong>Hypothesis.</strong> The three marker groups differ less in
+strength on average than in robustness: their contribution changes
+across sources and when a marker is missing or distorted. We test this
+by comparing three single-marker specialists, one combined model, two
+fusions and a neural pair, on (i) a common cohort where every marker is
+present, (ii) all test emails, (iii) five leave-one-source-out folds,
+and (iv) missing-marker scenarios at fixed thresholds.</p>
+<h1 id="related-work">2. Related work</h1>
+<ul>
+<li><strong>Fette, Sadeh and Tomasic, <em>Learning to Detect Phishing
+Emails</em></strong> combined email-level indicators early on and
+reported false-positive rates; we follow that precedent with a
+feature-based baseline and threshold-level reporting.
+https://doi.org/10.1145/1242572.1242660</li>
+<li><strong><em>In-Depth Analysis of Phishing Email
+Detection</em></strong> compares classical and neural models across
+corpora, motivating both a classical and a neural reference point here.
+https://doi.org/10.3390/app15063396</li>
+<li><strong><em>MeAJOR Corpus</em></strong> directly compares text with
+text plus URL features; its model-dependent differences are the closest
+precedent for our ablations. https://arxiv.org/abs/2507.17978</li>
+<li><strong><em>The Fragility of Phishing Detection Models</em></strong>
+studies cross-corpus transfer and artifacts, motivating the
+held-out-source condition. https://www.mdpi.com/2504-2289/10/7/211</li>
+<li><strong><em>Reassessing Machine Learning for Phishing Email
+Detection</em></strong> examines train/test text overlap and false
+positives, motivating duplicate grouping and error inspection.
+https://www.mdpi.com/1999-5903/18/12/653</li>
+<li><strong><em>PhishSigma++</em></strong> studies structured
+relationships in malicious email and bounds robustness claims to
+evaluated conditions. https://arxiv.org/abs/2605.11619</li>
+<li><strong><em>A Large-Scale Empirical Study of Modern Phishing Email
+Content</em></strong> bounds what an older text/link/sender benchmark
+can represent. https://arxiv.org/abs/2609.30683</li>
+</ul>
+<h1 id="data-and-target-semantics">3. Data and target semantics</h1>
+<p>The pinned Hugging Face revision of
+<code>amrithanandini/phishing-email-rich-dataset-v2</code>
+(<code>8063e4a0f6f5d6ebffcbdc339e2e3001cf9b71b1</code>) supplies CEAS,
+Enron, Ling, Nazario and SpamAssassin rows. Preparation read 79,154
+records and retained 79,143 (2 empty after strict redaction; 9
+conflicting-label duplicates). The retained corpus has 69,648 groups;
+202 groups span sources.</p>
+<p><strong>Target warning.</strong> The binary positive label mixes
+phishing with other unwanted mail; the release provides no per-message
+phishing subtype, and every Nazario message is positive. We therefore
+report results as a <em>source-label benchmark</em> throughout.
+Operationally, sender availability is a corpus property (Enron and Ling
+have no sender in any split), and link coverage varies strongly by
+source, e.g. in the test split: CEAS 4,341/7,831 with links and 7,708
+with sender; Enron 1,235/5,951 and 0; Ling 224/572 and 0; Nazario 41/313
+and 305 (all 313 positive); SpamAssassin 931/1,162 and 1,158.</p>
+<h1 id="protocol">4. Protocol</h1>
+<p><strong>Marker isolation.</strong> Text receives subject and body
+after removal of recognized URL/address strings, sender headers and
+matched sender names, so a text model cannot read the links it is
+compared against. Links use both corpus-supplied URLs and links
+extracted from the text (including spaced forms); a local audit found
+all 1,010 supplied URLs in a 500-row sample verbatim in the text, while
+33/500 rows contained additional URL-like strings absent from the
+supplied list. Sender features are parsed address statistics (presence,
+lengths, digit/hyphen counts, domain entropy, popular-domain flag). A
+specialist abstains when its input is absent.</p>
+<p><strong>Grouping before splitting.</strong> Groups join exact
+normalized raw and strict text, long normalized bodies, numeric
+templates and similar SimHash fingerprints over word trigrams (an
+approximate heuristic that can merge close families). The main split
+(train 47,485 / validation 15,829 / test 15,829) stratifies source and
+label while keeping groups whole; the largest group has 1,344 messages.
+The transfer suite holds out one source and purges overlapping groups
+from every fitting partition (Enron purge 251 rows; SpamAssassin 216;
+others 0).</p>
+<p><strong>Fitting roles.</strong> Vectorizers and scalers fit on
+training input only. Stacking and neural epoch selection use one
+group-disjoint validation slice; operating-point thresholds maximize F1
+on a second validation slice and are then frozen for test and
+missing-marker scenarios. This separation is what makes the fixed- and
+stacked-fusion numbers comparable.</p>
+<p><strong>Comparisons.</strong> Classical ablations <em>refit</em> the
+general model without one feature family (learning effect), while
+missing-marker evaluation <em>withholds columns</em> from already fitted
+models (deployment effect) and reports affected rows against their
+unchanged clean reference. Primary metrics are AP and ROC-AUC, plus
+precision/recall/F1/FPR at the frozen threshold and scored coverage.
+AP/ROC-AUC are undefined (blank) for one-class slices such as
+Nazario.</p>
+<h1 id="models">5. Models</h1>
+<p>Classical suite: TF-IDF (1–2 grams) + logistic regression for text;
+logistic regression on six link features and seven sender features for
+the specialists; a general logistic regression over TF-IDF plus scaled
+tabular features; fixed-mean fusion of available specialist scores; and
+stacking (logistic regression on specialist probabilities plus
+availability flags). Neural suite: a compact PyTorch MLP trained on text
+embeddings alone and on text plus link/sender features, seeds 0, 1 and
+2, epoch selected on validation.</p>
+<h1 id="results">6. Results</h1>
+<h2 id="main-test-common-cohort">6.1 Main test, common cohort</h2>
+<p>All rows use the same 5,188 test emails that have both optional
+markers.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">AP</th>
+<th style="text-align: right;">ROC-AUC</th>
+<th style="text-align: right;">F1</th>
+<th style="text-align: right;">FPR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text specialist</td>
+<td style="text-align: right;">0.999226</td>
+<td style="text-align: right;">0.999445</td>
+<td style="text-align: right;">0.985955</td>
+<td style="text-align: right;">1.66%</td>
+</tr>
+<tr>
+<td>Link specialist</td>
+<td style="text-align: right;">0.832058</td>
+<td style="text-align: right;">0.869182</td>
+<td style="text-align: right;">0.740239</td>
+<td style="text-align: right;">34.07%</td>
+</tr>
+<tr>
+<td>Sender specialist</td>
+<td style="text-align: right;">0.710718</td>
+<td style="text-align: right;">0.760160</td>
+<td style="text-align: right;">0.609202</td>
+<td style="text-align: right;">78.72%</td>
+</tr>
+<tr>
+<td>General logistic regression</td>
+<td style="text-align: right;">0.998788</td>
+<td style="text-align: right;">0.998937</td>
+<td style="text-align: right;">0.988473</td>
+<td style="text-align: right;">1.14%</td>
+</tr>
+<tr>
+<td>Fixed mean</td>
+<td style="text-align: right;">0.993182</td>
+<td style="text-align: right;">0.994927</td>
+<td style="text-align: right;">0.969711</td>
+<td style="text-align: right;">2.02%</td>
+</tr>
+<tr>
+<td>Stacking</td>
+<td style="text-align: right;">0.999134</td>
+<td style="text-align: right;">0.999363</td>
+<td style="text-align: right;">0.984112</td>
+<td style="text-align: right;">1.92%</td>
+</tr>
+</tbody>
+</table>
+<p>The text specialist has the highest AP here. At each model’s own
+validation threshold, general logistic regression makes fewer false
+alarms (35 FP, 14 FN) than text (51 FP, 9 FN) in this cohort: the
+threshold trades false alarms against missed positives, so “which is
+best” already depends on the operating criterion. Fixed-mean fusion is
+worse than text alone — weak specialists dilute a strong one — while
+stacking essentially ties text (ΔAP −0.00009).</p>
+<h2 id="all-test-emails-and-ablations">6.2 All test emails and
+ablations</h2>
+<p>On all 15,829 test emails, general logistic regression (AP 0.998833)
+edges out text (0.998690) by 0.00014 — the reverse ordering of the
+common cohort, at negligible magnitude. Refitting without a family
+barely moves AP: without links 0.998807, without sender 0.998810 (all
+emails); on the common cohort both ablations are marginally
+<em>above</em> the full general model (0.999059 and 0.998898
+vs. 0.998788). Standalone specialists on their own available rows
+(different denominators, reported for coverage only): links score 6,772
+emails at AP 0.807882; sender scores 9,171 at AP 0.798608 — notably
+higher than sender’s 0.710718 on the common cohort, a cohort-composition
+effect rather than a model improvement.</p>
+<h2 id="neural-comparison">6.3 Neural comparison</h2>
+<p>AP on all 15,829 test emails, seeds 0–2: text MLP 0.997494 / 0.997107
+/ 0.998586 (mean 0.997729); fusion MLP 0.997041 / 0.998609 / 0.998565
+(mean 0.998072). Fusion wins on one of three paired seeds; the mean gain
+(+0.000343) is within seed variability and establishes neither
+significance nor transfer.</p>
+<h2 id="transfer-to-held-out-sources">6.4 Transfer to held-out
+sources</h2>
+<table>
+<thead>
+<tr>
+<th>Held-out source</th>
+<th style="text-align: right;">Text AP</th>
+<th style="text-align: right;">General AP</th>
+<th style="text-align: right;">Stacking AP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEAS</td>
+<td style="text-align: right;">0.963775</td>
+<td style="text-align: right;">0.951124</td>
+<td style="text-align: right;">0.973479</td>
+</tr>
+<tr>
+<td>Enron</td>
+<td style="text-align: right;">0.912968</td>
+<td style="text-align: right;">0.904763</td>
+<td style="text-align: right;">0.893421</td>
+</tr>
+<tr>
+<td>Ling</td>
+<td style="text-align: right;">0.934932</td>
+<td style="text-align: right;">0.929405</td>
+<td style="text-align: right;">0.929253</td>
+</tr>
+<tr>
+<td>Nazario</td>
+<td style="text-align: right;">undefined</td>
+<td style="text-align: right;">undefined</td>
+<td style="text-align: right;">undefined</td>
+</tr>
+<tr>
+<td>SpamAssassin</td>
+<td style="text-align: right;">0.974606</td>
+<td style="text-align: right;">0.931853</td>
+<td style="text-align: right;">0.974051</td>
+</tr>
+</tbody>
+</table>
+<p>Stacking gains ≈0.0097 AP on held-out CEAS but loses ≈0.0195 on
+held-out Enron relative to text; the general model never beats text
+under transfer in this table. All 1,565 held-out Nazario messages are
+positive (text recall 70.35%), so no two-class metric exists there.
+Transfer within this assembled benchmark is not transfer to a new
+corpus.</p>
+<h2 id="missing-markers-at-fixed-thresholds">6.5 Missing markers at
+fixed thresholds</h2>
+<p>On the 10,755 test emails that had at least one optional marker to
+remove, withholding both families moves the general model from a
+clean-reference FPR of 1.66% to 3.13% at its frozen threshold, while AP
+changes only from 0.999190 to 0.999025. Withholding links alone: FPR
+1.49% → 2.56%; sender alone: 1.43% → 2.41%. A near-constant ranking
+metric thus coexists with a material threshold-level change — the
+clearest sense in which marker <em>availability</em>, not marker
+<em>strength</em>, drives deployment behaviour.</p>
+<h1 id="error-analysis">7. Error analysis</h1>
+<p>On the grouped test, text alone misses 89 positives and raises 149
+false alarms; Enron accounts for 51 missed positives and 66 false
+alarms. In the held-out Enron fold the text FPR is 26.45%, versus 2.09%
+on Enron’s slice of the main test — separate deployment conditions that
+must not be averaged away. Manual inspection of stored error samples
+(<code>docs/REVIEW_CHECKS.md</code>) shows false negatives dominated by
+long discussion/forward threads (median 2,074 chars in the text sample)
+and by bulk-newsletter templates that read as benign after redaction,
+and false positives dominated by forwards, news snippets and account
+notifications. One CEAS template group contributes 1,344 test positives
+(17% of test positives); it is group-contained (no leakage) but skews
+the CEAS test slice, and a sensitivity analysis excluding it remains
+open because the export stores aggregates, not per-message scores.</p>
+<h1 id="limitations">8. Limitations</h1>
+<ol type="1">
+<li><strong>Label semantics.</strong> The target is a corpus source
+label for a spam/phishing mixture on a near-balanced corpus, not
+verified phishing on representative benign mail. A phishing-specific
+study needs confirmed annotations and an independent corpus.</li>
+<li><strong>Ceiling and cohort dependence.</strong> Main-test APs sit at
+0.998–0.999; ordering flips between cohorts at the 1e-4 level. Claims
+must name the cohort, threshold and source condition.</li>
+<li><strong>Redaction residue.</strong> Strict redaction can retain
+semantic context (quoted names, partly obfuscated forms) and supplied
+link lists are not exhaustive (33/500 sampled rows), so isolation is
+strong but not perfect.</li>
+<li><strong>Verification scope.</strong> The structural verifier checks
+stored reports, cohorts, confusion-derived metrics and consistency
+relations; it does not refit models or recompute rank metrics from
+scores. A local refit of the classical suite reproduced Colab APs within
+5.9e-05 (identical for the tabular specialists), which covers the
+classical APs but not the neural ones.</li>
+<li><strong>Seed variability.</strong> Three seeds measure training
+variance only; they do not establish statistical significance.</li>
+</ol>
+<h1 id="conclusion">9. Conclusion</h1>
+<p>For the question as posed — do links and sender improve over strictly
+redacted text on the same messages? — the answer on this benchmark is:
+not in headline AP. Text alone is the strongest single marker; adding
+the other families changes AP by ≲0.0003 in either direction depending
+on cohort, helps consistently only at the frozen operating threshold in
+the general model’s false-positive count, and does not transfer reliably
+across sources. The markers’ real role is conditional: they matter when
+text is ambiguous at a threshold, when a source is unseen, or when their
+absence must be handled explicitly. Any deployment claim beyond this
+benchmark requires phishing-specific labels and an independent
+corpus.</p>
+<h1 id="appendix-a.-reproducibility">Appendix A. Reproducibility</h1>
+<p>Pinned data revision and full protocol:
+<code>docs/RESEARCH_HANDOFF.md</code>. Full numeric tables:
+<code>docs/FULL_RUN_RESULTS.md</code>. Reviewer audit trail:
+<code>docs/REVIEW_CHECKS.md</code>. Model card:
+<code>docs/MODEL_CARD.md</code>. Portable Colab notebook:
+<code>Phishing_Markers_Colab.ipynb</code> (regenerate with
+<code>python -m scripts.build_colab Phishing_Markers_Colab.ipynb</code>).</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pytest <span class="at">-q</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.prepare_data</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_grid <span class="at">--only</span> classical</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_grid <span class="at">--only</span> transfer</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_grid <span class="at">--only</span> neural</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.verify_full_run <span class="op">&lt;</span>phishing-markers-results-full.zip<span class="op">&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.demo</span></code></pre></div>
+<p>The full Colab export was verified against the byte-identical local
+benchmark: 200 metric rows (110 classical + 60 transfer + 30 neural),
+partition sizes 47,485/15,829/15,829, zero exact canonical-text overlaps
+across main splits, six neural training runs. Export SHA-256
+<code>7854aae41978a1a9585fd8c634da686a2c8d7eed1291323b2a75faf70be7b0cc</code>;
+benchmark SHA-256
+<code>4af3061dea592a41f8b68c2182e6b7074169f911851f42ca55a4db033b42fe41</code>.</p>
+<h1 id="appendix-b.-disclosure-and-contributions">Appendix B. Disclosure
+and contributions</h1>
+<p>AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit
+and revise code, generate the portable notebook and draft documentation.
+The team records individually checked items and confirms the
+instructor’s topic approval and AI policy in
+<code>docs/SUBMISSION_CHECKLIST.md</code>; individual contributions are
+tracked with Git commits and that checklist.</p>
+<h1 id="appendix-c.-thresholds-and-per-source-detail">Appendix C.
+Thresholds and per-source detail</h1>
+<p>Frozen validation thresholds and common-cohort confusion counts
+(5,188 test emails; positives 2,115):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Threshold</th>
+<th style="text-align: right;">TP</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">TN</th>
+<th style="text-align: right;">FN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text</td>
+<td style="text-align: right;">0.508938</td>
+<td style="text-align: right;">2106</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">3022</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>Links</td>
+<td style="text-align: right;">0.461425</td>
+<td style="text-align: right;">1858</td>
+<td style="text-align: right;">1047</td>
+<td style="text-align: right;">2026</td>
+<td style="text-align: right;">257</td>
+</tr>
+<tr>
+<td>Sender</td>
+<td style="text-align: right;">0.311734</td>
+<td style="text-align: right;">1986</td>
+<td style="text-align: right;">2419</td>
+<td style="text-align: right;">654</td>
+<td style="text-align: right;">129</td>
+</tr>
+<tr>
+<td>General</td>
+<td style="text-align: right;">0.497240</td>
+<td style="text-align: right;">2101</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">3038</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td>Fixed mean</td>
+<td style="text-align: right;">0.515117</td>
+<td style="text-align: right;">2049</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">3011</td>
+<td style="text-align: right;">66</td>
+</tr>
+<tr>
+<td>Stacking</td>
+<td style="text-align: right;">0.327902</td>
+<td style="text-align: right;">2106</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">3014</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>General w/o links</td>
+<td style="text-align: right;">0.533799</td>
+<td style="text-align: right;">2097</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">3035</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>General w/o sender</td>
+<td style="text-align: right;">0.495801</td>
+<td style="text-align: right;">2105</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">3031</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>The sender specialist’s low threshold (0.312) with 2,419 false
+positives on 3,073 negatives illustrates why its AP (0.711) cannot be
+read as deployment readiness: ranking above chance is compatible with an
+unusable operating point. Conversely, the general model’s advantage on
+this cohort is almost entirely a threshold-location effect (35 vs. 51 FP
+at similar FN), which is why cohort-level AP and threshold-level error
+counts are both reported.</p>
+<p>Per-source AP on the main test (clean scenario; Nazario omitted
+because AP is undefined for a single-class slice):</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th style="text-align: right;">Text</th>
+<th style="text-align: right;">General</th>
+<th style="text-align: right;">Stacking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEAS</td>
+<td style="text-align: right;">0.999531</td>
+<td style="text-align: right;">0.999681</td>
+<td style="text-align: right;">0.999309</td>
+</tr>
+<tr>
+<td>Enron</td>
+<td style="text-align: right;">0.997804</td>
+<td style="text-align: right;">0.998158</td>
+<td style="text-align: right;">0.997875</td>
+</tr>
+<tr>
+<td>Ling</td>
+<td style="text-align: right;">0.981390</td>
+<td style="text-align: right;">0.989013</td>
+<td style="text-align: right;">0.978372</td>
+</tr>
+<tr>
+<td>SpamAssassin</td>
+<td style="text-align: right;">0.991156</td>
+<td style="text-align: right;">0.989936</td>
+<td style="text-align: right;">0.990659</td>
+</tr>
+</tbody>
+</table>
+<p>Within-source ordering is again inconsistent (general best on
+CEAS/Enron, text best on SpamAssassin, stacked never best), reinforcing
+the conditional conclusion of Section 9. Note these are
+<em>within-source</em> main test slices with source-matched training
+data, unlike the held-out-source transfer results of Section 6.4, where
+APs drop to 0.89–0.97.</p>
+</body>
+</html>

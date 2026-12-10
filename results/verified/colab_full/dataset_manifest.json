@@ -1,0 +1,167 @@
+{
+  "input_rows": 79154,
+  "excluded_empty_after_redaction": 2,
+  "excluded_conflicting_identical_text": 9,
+  "old_test_strict_overlap": 1354,
+  "retained_rows": 79143,
+  "groups": 69648,
+  "groups_with_multiple_rows": 2374,
+  "largest_group": 1344,
+  "groups_shared_across_sources": 202,
+  "coverage": [
+    {
+      "split": "test",
+      "source": "ceas",
+      "n": 7831,
+      "positive": 4369,
+      "groups": 6318,
+      "has_links": 4341,
+      "has_sender": 7708,
+      "has_both": 4219
+    },
+    {
+      "split": "test",
+      "source": "enron",
+      "n": 5951,
+      "positive": 2793,
+      "groups": 5640,
+      "has_links": 1235,
+      "has_sender": 0,
+      "has_both": 0
+    },
+    {
+      "split": "test",
+      "source": "ling",
+      "n": 572,
+      "positive": 92,
+      "groups": 563,
+      "has_links": 224,
+      "has_sender": 0,
+      "has_both": 0
+    },
+    {
+      "split": "test",
+      "source": "nazario",
+      "n": 313,
+      "positive": 313,
+      "groups": 300,
+      "has_links": 41,
+      "has_sender": 305,
+      "has_both": 39
+    },
+    {
+      "split": "test",
+      "source": "spamassassin",
+      "n": 1162,
+      "positive": 344,
+      "groups": 1122,
+      "has_links": 931,
+      "has_sender": 1158,
+      "has_both": 930
+    },
+    {
+      "split": "train",
+      "source": "ceas",
+      "n": 23492,
+      "positive": 13105,
+      "groups": 19285,
+      "has_links": 16656,
+      "has_sender": 22828,
+      "has_both": 15992
+    },
+    {
+      "split": "train",
+      "source": "enron",
+      "n": 17854,
+      "positive": 8380,
+      "groups": 16636,
+      "has_links": 3681,
+      "has_sender": 0,
+      "has_both": 0
+    },
+    {
+      "split": "train",
+      "source": "ling",
+      "n": 1715,
+      "positive": 274,
+      "groups": 1687,
+      "has_links": 680,
+      "has_sender": 0,
+      "has_both": 0
+    },
+    {
+      "split": "train",
+      "source": "nazario",
+      "n": 939,
+      "positive": 939,
+      "groups": 900,
+      "has_links": 165,
+      "has_sender": 911,
+      "has_both": 161
+    },
+    {
+      "split": "train",
+      "source": "spamassassin",
+      "n": 3485,
+      "positive": 1030,
+      "groups": 3365,
+      "has_links": 2752,
+      "has_sender": 3482,
+      "has_both": 2752
+    },
+    {
+      "split": "validation",
+      "source": "ceas",
+      "n": 7830,
+      "positive": 4368,
+      "groups": 6411,
+      "has_links": 5699,
+      "has_sender": 7649,
+      "has_both": 5519
+    },
+    {
+      "split": "validation",
+      "source": "enron",
+      "n": 5953,
+      "positive": 2794,
+      "groups": 5641,
+      "has_links": 1277,
+      "has_sender": 0,
+      "has_both": 0
+    },
+    {
+      "split": "validation",
+      "source": "ling",
+      "n": 572,
+      "positive": 92,
+      "groups": 562,
+      "has_links": 242,
+      "has_sender": 0,
+      "has_both": 0
+    },
+    {
+      "split": "validation",
+      "source": "nazario",
+      "n": 313,
+      "positive": 313,
+      "groups": 300,
+      "has_links": 54,
+      "has_sender": 305,
+      "has_both": 53
+    },
+    {
+      "split": "validation",
+      "source": "spamassassin",
+      "n": 1161,
+      "positive": 343,
+      "groups": 1120,
+      "has_links": 926,
+      "has_sender": 1158,
+      "has_both": 925
+    }
+  ],
+  "dataset": "amrithanandini/phishing-email-rich-dataset-v2",
+  "revision": "8063e4a0f6f5d6ebffcbdc339e2e3001cf9b71b1",
+  "input_kind": "pinned_hugging_face",
+  "benchmark_sha256": "4af3061dea592a41f8b68c2182e6b7074169f911851f42ca55a4db033b42fe41"
+}
