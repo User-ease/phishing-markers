@@ -4,6 +4,8 @@ Course project for Deep Learning in Cybersecurity at Astana IT University, 2026�
 
 We measure how much email text, URL features and sender features contribute when all markers are present, when some are missing and when the source corpus changes. The current public corpus provides binary source labels for a mixture of spam and phishing. Benchmark scores refer to those labels.
 
+The full Colab run is complete. See the [results and model-use notes](docs/FULL_RUN_RESULTS.md) for the comparison, error analysis and verification command.
+
 ## Run in Google Colab
 
 Open the portable `Phishing_Markers_Colab.ipynb` using **File → Upload notebook**. Use a standard CPU runtime. **Runtime → Run all** prepares the pinned corpus, runs the tests, evaluates the classical models and source holdouts, trains the PyTorch models on three seeds, and exports the JSON reports in a ZIP.

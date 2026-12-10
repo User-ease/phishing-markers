@@ -24,7 +24,9 @@ The preparation run read 79,154 records and retained 79,143. Strict redaction le
 
 ## Verification status
 
-The pinned corpus was prepared on the Mac. Local verification used a 3,634-row training smoke sample and 1,212 rows each for validation and test. The classical, transfer and demo entry points completed. The outputs live in `results/verified/smoke/`. PyTorch training and the full data runs are scheduled in the Colab notebook. The previous random-split results remain in `results/robustness_summary.txt` as an audit reference for the original code.
+The full Colab run completed. The [results and model-use notes](FULL_RUN_RESULTS.md) summarize the classical comparisons, five source holdouts, six PyTorch training runs, missing-marker effects and error analysis. The original Colab reports and the verification record are available locally in `results/verified/colab_full/` and in the reviewer archive. The verifier checked 200 rows against the byte-identical benchmark and found zero exact canonical text overlaps across the main partitions.
+
+The Mac smoke run used a 3,634-row training sample and 1,212 rows each for validation and test. Its classical, transfer and demo checks are in `results/verified/smoke/`. The previous random-split results remain in `results/robustness_summary.txt` as an audit reference for the original code.
 
 ## Related work matrix
 
