@@ -1,0 +1,6 @@
+pandas
+datasets
+pyarrow
+torch
+scikit-learn
+pytest
