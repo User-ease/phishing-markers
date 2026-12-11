@@ -1,99 +1,27 @@
-# Submission checklist
+# Course deliverables and evidence
 
-## 1. Topic approval (record)
+The team lead, Arsen Aitayev, reports that the instructor approved the project topic via Moodle. The course syllabus distinguishes the following assessments. This checklist describes evidence in the project repository. It has no submission or grading status.
 
-**Status: confirmed by the instructor via Moodle** (reported by the team
-lead, Arsen Aitayev, 2026-12-11). No approval e-mail needs to be sent; the
-draft below is kept only as a record of topic, hypothesis and data.
+| Assessment | Week | Evidence in this repository |
+|---|---:|---|
+| A1 · Data preparation and MLP-based intrusion detection | 2 | The project has an email MLP. A network intrusion detection experiment and separate A1 report are unverified. |
+| A2 · CNN for phishing URLs and LSTM/GRU for logs | 4 | Separate URL and log sequence experiments, classical comparisons and their error analysis are unverified. |
+| Midterm · Project milestone 1 | 5 | Research question, seven-paper matrix, data, grouped splits and classical baseline in the [handoff](RESEARCH_HANDOFF.md) and [report](REPORT.md). |
+| A3 · Autoencoder, Transformer and model explainability | 7 | Network anomaly detection, URL Transformer, calibration and the separate A3 report are unverified. |
+| A4 · Robustness evaluation and deployment prototype | 9 | The project includes marker withholding, source shift, offline inference and a model card. A separately evaluated mitigation, monitoring prototype and A4 submission are unverified. |
+| Endterm · Project milestone 2 | 10 | Three paired neural seeds, classical refit ablations, robustness, source holdouts and [paper-style report](REPORT.pdf). |
+| Final exam · Defence of the project | Exam session | [Report](REPORT.pdf), [seven slides](DEFENCE_SLIDES.pdf), [model card](MODEL_CARD.md), [demo and questions](DEFENCE.md), reproducible notebook and code. Each student answers in English. |
 
-- [x] Topic approved (Moodle, per team lead, 2026-12-11)
-- [ ] Team lead: paste the Moodle approval reference here when uploading:
-      ________
+Source: *Deep Learning in Cybersecurity* syllabus, §§3–4 and final assessment description, pp. 6–10. Actual submission dates and grades are recorded by the course.
 
-**Subject:** Project topic approval — Link, Text or Sender? Which Markers Detect Phishing Emails Best
+## AI use and contributions
 
-Dear instructor,
+ChatGPT/Codex and OpenCode assisted with implementation, testing, code review, notebook generation and drafting. The full run was executed in Colab. The archive, local classical comparison and limitations are documented in [reviewer checks](REVIEW_CHECKS.md). Company or model names in Git author fields do not establish who personally checked an experiment.
 
-Our team of three (Arsen Aitayev, Alan Ekhlakov, Aidos Suyundik) would like
-to propose the following topic for the course project.
+| Member | Evidence attributable to date | Personal review to record |
+|---|---|---|
+| Arsen Aitayev | Repository commits in his name and team-lead confirmation of topic approval | Identify the checks personally performed and link evidence. |
+| Alan Ekhlakov | Member listed in the project. Individual work has not been verified here. | Record actual work and an artifact or reproducible check. Suggested preparation covers link extraction and coverage. |
+| Aidos Suyundik | Member listed in the project. Individual work has not been verified here. | Record actual work and an artifact or reproducible check. Suggested preparation covers sender parsing and fusion. |
 
-**Topic:** Link, Text or Sender? Which markers detect phishing emails
-best — combining a URL model with email-text and sender markers.
-
-**Hypothesis:** the three marker groups differ not in which is strongest on
-average, but in robustness: their contribution changes when moving across
-email sources and when a marker is missing or distorted (links redacted
-from the text, missing sender field). We compare three single-marker
-specialists, one combined model and two fusions on identical message
-subsets, under source holdout and withheld-marker conditions. Preliminary
-full-benchmark results (grouped splits, strict text redaction) suggest text
-dominates headline Average Precision, while link/sender effects appear
-mainly at fixed operating thresholds and vary by source — exactly the
-conditional behaviour the hypothesis predicts.
-
-**Data:** pinned revision of
-`amrithanandini/phishing-email-rich-dataset-v2` on Hugging Face (79,143
-retained emails from CEAS, Enron, Ling, Nazario, SpamAssassin), grouped
-train/validation/test splits. We report results as a source-label benchmark
-because the binary label mixes phishing with other unwanted mail.
-
-**AI disclosure:** we used AI coding assistants (ChatGPT/Codex, OpenCode)
-to audit and revise code, generate the portable Colab notebook and draft
-documentation. Experimental results were executed and verified by running
-the pipeline; each member checks and defends their own part.
-
-Please let us know if the topic is approved.
-
-## 2. AI disclosure statement (for the report / Moodle upload)
-
-"AI coding assistants (ChatGPT/Codex and OpenCode) were used for code
-audit and revision, notebook generation and documentation drafting. All
-reported metrics come from executed pipeline runs archived in this
-repository (`results/verified/colab_full/`, verification record included).
-Each team member verified the parts listed in the contribution statement
-below and can explain them individually."
-
-## 3. Contribution statement (factual; update as teammates commit)
-
-Repository: https://github.com/User-ease/phishing-markers
-
-Git authors recorded up to commit `fc7b630`: Arsen Aitayev (5 commits),
-Codex AI assistant (3 commits). Alan Ekhlakov and Aidos Suyundik have no
-commits yet — add GitHub usernames and let each member push their own
-review/fix commits so individual contributions are visible:
-
-- [ ] Alan Ekhlakov — GitHub username: ________  Defence area (to confirm
-  with the team): link features, link-availability audit
-  (`docs/REVIEW_CHECKS.md` §2), spot-check of error excerpts (§4).
-- [ ] Aidos Suyundik — GitHub username: ________  Defence area (to confirm
-  with the team): sender features and coverage, fusion behaviour under
-  withheld markers, transfer-fold spot-checks.
-- [x] Arsen Aitayev — pipeline, grouped splits, full Colab run,
-  verification, reviewer checks, report/model-card drafts.
-
-Each member must be able to explain their defence area and the linked
-commits without assistance.
-
-## 4. Deliverables checklist
-
-- [x] Grouped data/splits + manifest (`data/verified/manifest.json`,
-  force-added to git for reviewers; large parquet stays regenerable and
-  git-ignored).
-- [x] Baseline + specialists + general model + fusions, 3 seeds (neural).
-- [x] Ablations (refit without family) and missing-marker scenarios.
-- [x] Source-holdout transfer suite (5 folds).
-- [x] Error analysis (`docs/REVIEW_CHECKS.md`, `docs/FULL_RUN_RESULTS.md`).
-- [x] Final report source `docs/REPORT.md` (+ HTML rendering) — convert to
-  the required submission format/length if Moodle specifies one.
-- [x] Model card `docs/MODEL_CARD.md`.
-- [x] Demo: `python -m scripts.demo` (full artifact via
-  `python -m scripts.run_grid --only classical`; smoke fallback automatic).
-- [x] Portable Colab notebook `Phishing_Markers_Colab.ipynb`.
-- [x] `python -m pytest -q` — 24 passed, 1 skipped (local venv, 2026-12-11).
-- [x] Branch pushed, draft PR #1 opened
-      (https://github.com/User-ease/phishing-markers/pull/1); merge decision
-      is the team's.
-- [ ] A1–A4 uploads in Moodle at weeks 2/4/7/9; midterm (week 5) and final
-  (week 10) submissions in English. (Uploads are done by the team lead;
-  content artifacts are ready in this repository.)
-- [ ] Each member rehearses their own defence part.
+Each member can add the date, action, result and a commit, section or notebook cell when their review is complete. An independent peer's replication and the team's spoken rehearsal remain unconfirmed.

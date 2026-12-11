@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Arsen Aitayev, Alan Ekhlakov, Aidos Suyundik" />
-  <title>Link, Text or Sender?</title>
+  <title>Link, Text or Sender? Which Markers Detect Phishing Emails Best</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -254,56 +254,14 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Link, Text or Sender?</h1>
+<h1 class="title">Link, Text or Sender? Which Markers Detect Phishing
+Emails Best</h1>
 <p class="subtitle">Combining a URL model with email-text and sender
 markers — grouped benchmark study</p>
 <p class="author">Arsen Aitayev, Alan Ekhlakov, Aidos Suyundik</p>
 <p class="date">Astana IT University, Deep Learning in Cybersecurity,
 2026-2027</p>
 </header>
-<nav id="TOC" role="doc-toc">
-<ul>
-<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
-<li><a href="#introduction-and-hypothesis"
-id="toc-introduction-and-hypothesis">1. Introduction and
-hypothesis</a></li>
-<li><a href="#related-work" id="toc-related-work">2. Related
-work</a></li>
-<li><a href="#data-and-target-semantics"
-id="toc-data-and-target-semantics">3. Data and target semantics</a></li>
-<li><a href="#protocol" id="toc-protocol">4. Protocol</a></li>
-<li><a href="#models" id="toc-models">5. Models</a></li>
-<li><a href="#results" id="toc-results">6. Results</a>
-<ul>
-<li><a href="#main-test-common-cohort"
-id="toc-main-test-common-cohort">6.1 Main test, common cohort</a></li>
-<li><a href="#all-test-emails-and-ablations"
-id="toc-all-test-emails-and-ablations">6.2 All test emails and
-ablations</a></li>
-<li><a href="#neural-comparison" id="toc-neural-comparison">6.3 Neural
-comparison</a></li>
-<li><a href="#transfer-to-held-out-sources"
-id="toc-transfer-to-held-out-sources">6.4 Transfer to held-out
-sources</a></li>
-<li><a href="#missing-markers-at-fixed-thresholds"
-id="toc-missing-markers-at-fixed-thresholds">6.5 Missing markers at
-fixed thresholds</a></li>
-</ul></li>
-<li><a href="#error-analysis" id="toc-error-analysis">7. Error
-analysis</a></li>
-<li><a href="#limitations" id="toc-limitations">8. Limitations</a></li>
-<li><a href="#conclusion" id="toc-conclusion">9. Conclusion</a></li>
-<li><a href="#appendix-a.-reproducibility"
-id="toc-appendix-a.-reproducibility">Appendix A.
-Reproducibility</a></li>
-<li><a href="#appendix-b.-disclosure-and-contributions"
-id="toc-appendix-b.-disclosure-and-contributions">Appendix B. Disclosure
-and contributions</a></li>
-<li><a href="#appendix-c.-thresholds-and-per-source-detail"
-id="toc-appendix-c.-thresholds-and-per-source-detail">Appendix C.
-Thresholds and per-source detail</a></li>
-</ul>
-</nav>
 <h1 id="abstract">Abstract</h1>
 <p>We ask whether adding link and sender features improves Average
 Precision (AP) over strictly redacted email text when all models are
@@ -387,14 +345,14 @@ and 305 (all 313 positive); SpamAssassin 931/1,162 and 1,158.</p>
 <h1 id="protocol">4. Protocol</h1>
 <p><strong>Marker isolation.</strong> Text receives subject and body
 after removal of recognized URL/address strings, sender headers and
-matched sender names, so a text model cannot read the links it is
-compared against. Links use both corpus-supplied URLs and links
-extracted from the text (including spaced forms); a local audit found
-all 1,010 supplied URLs in a 500-row sample verbatim in the text, while
-33/500 rows contained additional URL-like strings absent from the
-supplied list. Sender features are parsed address statistics (presence,
-lengths, digit/hyphen counts, domain entropy, popular-domain flag). A
-specialist abstains when its input is absent.</p>
+matched sender names, which limits direct access to recognized marker
+strings. Links use both corpus-supplied URLs and links extracted from
+the text (including spaced forms); a local audit found all 1,010
+supplied URLs in a 500-row sample verbatim in the text, while 33/500
+rows contained additional URL-like strings absent from the supplied
+list. Sender features are parsed address statistics (presence, lengths,
+digit/hyphen counts, domain entropy, popular-domain flag). A specialist
+abstains when its input is absent.</p>
 <p><strong>Grouping before splitting.</strong> Groups join exact
 normalized raw and strict text, long normalized bodies, numeric
 templates and similar SimHash fingerprints over word trigrams (an
@@ -425,8 +383,11 @@ the specialists; a general logistic regression over TF-IDF plus scaled
 tabular features; fixed-mean fusion of available specialist scores; and
 stacking (logistic regression on specialist probabilities plus
 availability flags). Neural suite: a compact PyTorch MLP trained on text
-embeddings alone and on text plus link/sender features, seeds 0, 1 and
-2, epoch selected on validation.</p>
+embeddings alone and on text plus link/sender features. A
+TF-IDF-weighted sum of learned 32-dimensional vectors feeds a 32-unit
+ReLU layer with dropout 0.2. AdamW (learning rate 0.004, batches of 256)
+trains for six epochs per seed. Validation AP selects the checkpoint for
+seeds 0, 1 and 2.</p>
 <h1 id="results">6. Results</h1>
 <h2 id="main-test-common-cohort">6.1 Main test, common cohort</h2>
 <p>All rows use the same 5,188 test emails that have both optional
@@ -493,6 +454,12 @@ threshold trades false alarms against missed positives, so “which is
 best” already depends on the operating criterion. Fixed-mean fusion is
 worse than text alone — weak specialists dilute a strong one — while
 stacking essentially ties text (ΔAP −0.00009).</p>
+<p>A paired bootstrap using the <strong>local refit</strong> resampled
+the common cohort’s 5,042 groups with replacement 1,000 times (seed 41).
+The general-minus-text AP difference was −0.000454, with a percentile
+95% interval from −0.001004 to +0.000017. The interval includes zero. It
+describes test-group sampling variation conditional on the two fitted
+models and the observed corpus.</p>
 <h2 id="all-test-emails-and-ablations">6.2 All test emails and
 ablations</h2>
 <p>On all 15,829 test emails, general logistic regression (AP 0.998833)
@@ -577,15 +544,18 @@ clearest sense in which marker <em>availability</em>, not marker
 false alarms; Enron accounts for 51 missed positives and 66 false
 alarms. In the held-out Enron fold the text FPR is 26.45%, versus 2.09%
 on Enron’s slice of the main test — separate deployment conditions that
-must not be averaged away. Manual inspection of stored error samples
-(<code>docs/REVIEW_CHECKS.md</code>) shows false negatives dominated by
-long discussion/forward threads (median 2,074 chars in the text sample)
-and by bulk-newsletter templates that read as benign after redaction,
-and false positives dominated by forwards, news snippets and account
-notifications. One CEAS template group contributes 1,344 test positives
-(17% of test positives); it is group-contained (no leakage) but skews
-the CEAS test slice, and a sensitivity analysis excluding it remains
-open because the export stores aggregates, not per-message scores.</p>
+must not be averaged away. AI-assisted review of the ten most confident
+errors of each type per model (<code>docs/REVIEW_CHECKS.md</code>) found
+examples of missed positives in long discussion/forward threads (median
+2,074 chars in the text sample) and by bulk-newsletter templates that
+read as benign after redaction, and false alarms on forwards, news
+snippets and account notifications. The selection by confidence limits
+what these examples say about typical errors. One CEAS template group
+contributes 1,344 test positives (17% of test positives); all belong to
+the test split. Excluding this group from the local classical refit
+leaves 14,485 test emails. Text AP falls from 0.998715 to 0.998229 and
+general AP from 0.998829 to 0.998321. Their ordering persists. The
+5,188-message common cohort contains no member of this group.</p>
 <h1 id="limitations">8. Limitations</h1>
 <ol type="1">
 <li><strong>Label semantics.</strong> The target is a corpus source
@@ -602,24 +572,25 @@ strong but not perfect.</li>
 <li><strong>Verification scope.</strong> The structural verifier checks
 stored reports, cohorts, confusion-derived metrics and consistency
 relations; it does not refit models or recompute rank metrics from
-scores. A local refit of the classical suite reproduced Colab APs within
-5.9e-05 (identical for the tabular specialists), which covers the
-classical APs but not the neural ones.</li>
+scores. Scores from a local classical refit yield 92 defined AP and
+ROC-AUC comparisons across 110 rows. Maximum absolute AP difference is
+0.000059 on the two clean headline cohorts and 0.001237 across all rows
+(stacking on Ling). Maximum ROC-AUC difference is 0.000267. Neural and
+source-holdout rank metrics still rely on the archived Colab
+reports.</li>
 <li><strong>Seed variability.</strong> Three seeds measure training
 variance only; they do not establish statistical significance.</li>
 </ol>
 <h1 id="conclusion">9. Conclusion</h1>
-<p>For the question as posed — do links and sender improve over strictly
-redacted text on the same messages? — the answer on this benchmark is:
-not in headline AP. Text alone is the strongest single marker; adding
-the other families changes AP by ≲0.0003 in either direction depending
-on cohort, helps consistently only at the frozen operating threshold in
-the general model’s false-positive count, and does not transfer reliably
-across sources. The markers’ real role is conditional: they matter when
-text is ambiguous at a threshold, when a source is unseen, or when their
-absence must be handled explicitly. Any deployment claim beyond this
-benchmark requires phishing-specific labels and an independent
-corpus.</p>
+<p>Text ranks the mixed source labels most accurately among the three
+single-marker models on the same 5,188 messages. Adding both marker
+families to a logistic model changes AP by −0.000438 on this cohort and
++0.000143 on the full test. At their selected thresholds the combined
+and text models make different trade-offs. The combined model produces
+16 fewer false alarms and misses five more positives on the common
+cohort. Source holdouts and three paired neural runs give no consistent
+advantage to fusion. A phishing-specific conclusion needs independently
+annotated messages and evaluation on a new corpus.</p>
 <h1 id="appendix-a.-reproducibility">Appendix A. Reproducibility</h1>
 <p>Pinned data revision and full protocol:
 <code>docs/RESEARCH_HANDOFF.md</code>. Full numeric tables:
@@ -634,8 +605,9 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_grid <span class="at">--only</span> classical</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_grid <span class="at">--only</span> transfer</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.run_grid <span class="at">--only</span> neural</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.verify_full_run <span class="op">&lt;</span>phishing-markers-results-full.zip<span class="op">&gt;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.demo</span></code></pre></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.verify_full_run /path/to/phishing-markers-results-full.zip</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.check_classical_scores</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> scripts.demo</span></code></pre></div>
 <p>The full Colab export was verified against the byte-identical local
 benchmark: 200 metric rows (110 classical + 60 transfer + 30 neural),
 partition sizes 47,485/15,829/15,829, zero exact canonical-text overlaps
@@ -647,8 +619,8 @@ benchmark SHA-256
 and contributions</h1>
 <p>AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit
 and revise code, generate the portable notebook and draft documentation.
-The team records individually checked items and confirms the
-instructor’s topic approval and AI policy in
+The team lead reports that the instructor approved the topic. Members
+can record individually checked items in
 <code>docs/SUBMISSION_CHECKLIST.md</code>; individual contributions are
 tracked with Git commits and that checklist.</p>
 <h1 id="appendix-c.-thresholds-and-per-source-detail">Appendix C.
@@ -736,10 +708,10 @@ Thresholds and per-source detail</h1>
 <p>The sender specialist’s low threshold (0.312) with 2,419 false
 positives on 3,073 negatives illustrates why its AP (0.711) cannot be
 read as deployment readiness: ranking above chance is compatible with an
-unusable operating point. Conversely, the general model’s advantage on
-this cohort is almost entirely a threshold-location effect (35 vs. 51 FP
-at similar FN), which is why cohort-level AP and threshold-level error
-counts are both reported.</p>
+unusable operating point. Conversely, the selected thresholds produce 35
+versus 51 false alarms and 14 versus nine missed positives for general
+and text respectively. The comparison does not isolate the effect of
+threshold choice from the scores.</p>
 <p>Per-source AP on the main test (clean scenario; Nazario omitted
 because AP is undefined for a single-class slice):</p>
 <table>

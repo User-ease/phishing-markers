@@ -92,7 +92,7 @@ SpamAssassin 931/1,162 and 1,158.
 
 **Marker isolation.** Text receives subject and body after removal of
 recognized URL/address strings, sender headers and matched sender names,
-so a text model cannot read the links it is compared against. Links use
+which limits direct access to recognized marker strings. Links use
 both corpus-supplied URLs and links extracted from the text (including
 spaced forms); a local audit found all 1,010 supplied URLs in a 500-row
 sample verbatim in the text, while 33/500 rows contained additional
@@ -131,8 +131,10 @@ specialists; a general logistic regression over TF-IDF plus scaled tabular
 features; fixed-mean fusion of available specialist scores; and stacking
 (logistic regression on specialist probabilities plus availability flags).
 Neural suite: a compact PyTorch MLP trained on text embeddings alone and
-on text plus link/sender features, seeds 0, 1 and 2, epoch selected on
-validation.
+on text plus link/sender features. A TF-IDF-weighted sum of learned
+32-dimensional vectors feeds a 32-unit ReLU layer with dropout 0.2.
+AdamW (learning rate 0.004, batches of 256) trains for six epochs per
+seed. Validation AP selects the checkpoint for seeds 0, 1 and 2.
 
 # 6. Results
 
@@ -156,6 +158,12 @@ false alarms against missed positives, so "which is best" already depends
 on the operating criterion. Fixed-mean fusion is worse than text alone —
 weak specialists dilute a strong one — while stacking essentially ties
 text (ΔAP −0.00009).
+
+A paired bootstrap using the **local refit** resampled the common cohort's
+5,042 groups with replacement 1,000 times (seed 41). The general-minus-text
+AP difference was −0.000454, with a percentile 95% interval from −0.001004
+to +0.000017. The interval includes zero. It describes test-group sampling
+variation conditional on the two fitted models and the observed corpus.
 
 ## 6.2 All test emails and ablations
 
@@ -210,15 +218,17 @@ On the grouped test, text alone misses 89 positives and raises 149 false
 alarms; Enron accounts for 51 missed positives and 66 false alarms. In the
 held-out Enron fold the text FPR is 26.45%, versus 2.09% on Enron's slice
 of the main test — separate deployment conditions that must not be
-averaged away. Manual inspection of stored error samples
-(`docs/REVIEW_CHECKS.md`) shows false negatives dominated by long
+averaged away. AI-assisted review of the ten most confident errors of each type per model
+(`docs/REVIEW_CHECKS.md`) found examples of missed positives in long
 discussion/forward threads (median 2,074 chars in the text sample) and by
 bulk-newsletter templates that read as benign after redaction, and false
-positives dominated by forwards, news snippets and account notifications.
+alarms on forwards, news snippets and account notifications. The selection
+by confidence limits what these examples say about typical errors.
 One CEAS template group contributes 1,344 test positives (17% of test
-positives); it is group-contained (no leakage) but skews the CEAS test
-slice, and a sensitivity analysis excluding it remains open because the
-export stores aggregates, not per-message scores.
+positives); all belong to the test split. Excluding this group from the local classical
+refit leaves 14,485 test emails. Text AP falls from 0.998715 to 0.998229
+and general AP from 0.998829 to 0.998321. Their ordering persists. The
+5,188-message common cohort contains no member of this group.
 
 # 8. Limitations
 
@@ -234,25 +244,25 @@ export stores aggregates, not per-message scores.
    exhaustive (33/500 sampled rows), so isolation is strong but not perfect.
 4. **Verification scope.** The structural verifier checks stored reports,
    cohorts, confusion-derived metrics and consistency relations; it does
-   not refit models or recompute rank metrics from scores. A local refit
-   of the classical suite reproduced Colab APs within 5.9e-05 (identical
-   for the tabular specialists), which covers the classical APs but not
-   the neural ones.
+   not refit models or recompute rank metrics from scores. Scores from a local classical refit yield 92 defined AP and
+   ROC-AUC comparisons across 110 rows. Maximum absolute AP difference is
+   0.000059 on the two clean headline cohorts and 0.001237 across all rows
+   (stacking on Ling). Maximum ROC-AUC difference is 0.000267. Neural and
+   source-holdout rank metrics still rely on the archived Colab reports.
 5. **Seed variability.** Three seeds measure training variance only; they
    do not establish statistical significance.
 
 # 9. Conclusion
 
-For the question as posed — do links and sender improve over strictly
-redacted text on the same messages? — the answer on this benchmark is:
-not in headline AP. Text alone is the strongest single marker; adding the
-other families changes AP by ≲0.0003 in either direction depending on
-cohort, helps consistently only at the frozen operating threshold in the
-general model's false-positive count, and does not transfer reliably
-across sources. The markers' real role is conditional: they matter when
-text is ambiguous at a threshold, when a source is unseen, or when their
-absence must be handled explicitly. Any deployment claim beyond this
-benchmark requires phishing-specific labels and an independent corpus.
+Text ranks the mixed source labels most accurately among the three
+single-marker models on the same 5,188 messages. Adding both marker
+families to a logistic model changes AP by −0.000438 on this cohort and
++0.000143 on the full test. At their selected thresholds the combined and
+text models make different trade-offs. The combined model produces 16
+fewer false alarms and misses five more positives on the common cohort.
+Source holdouts and three paired neural runs give no consistent advantage
+to fusion. A phishing-specific conclusion needs independently annotated
+messages and evaluation on a new corpus.
 
 # Appendix A. Reproducibility
 
@@ -268,7 +278,8 @@ python -m scripts.prepare_data
 python -m scripts.run_grid --only classical
 python -m scripts.run_grid --only transfer
 python -m scripts.run_grid --only neural
-python -m scripts.verify_full_run <phishing-markers-results-full.zip>
+python -m scripts.verify_full_run /path/to/phishing-markers-results-full.zip
+python -m scripts.check_classical_scores
 python -m scripts.demo
 ```
 
@@ -284,8 +295,8 @@ benchmark SHA-256
 
 AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit and
 revise code, generate the portable notebook and draft documentation. The
-team records individually checked items and confirms the instructor's
-topic approval and AI policy in `docs/SUBMISSION_CHECKLIST.md`; individual
+team lead reports that the instructor approved the topic. Members can
+record individually checked items in `docs/SUBMISSION_CHECKLIST.md`; individual
 contributions are tracked with Git commits and that checklist.
 
 # Appendix C. Thresholds and per-source detail
@@ -307,9 +318,9 @@ Frozen validation thresholds and common-cohort confusion counts
 The sender specialist's low threshold (0.312) with 2,419 false positives on
 3,073 negatives illustrates why its AP (0.711) cannot be read as deployment
 readiness: ranking above chance is compatible with an unusable operating
-point. Conversely, the general model's advantage on this cohort is almost
-entirely a threshold-location effect (35 vs. 51 FP at similar FN), which is
-why cohort-level AP and threshold-level error counts are both reported.
+point. Conversely, the selected thresholds produce 35 versus 51 false alarms and 14
+versus nine missed positives for general and text respectively. The
+comparison does not isolate the effect of threshold choice from the scores.
 
 Per-source AP on the main test (clean scenario; Nazario omitted because
 AP is undefined for a single-class slice):

@@ -56,8 +56,8 @@ Common cohort (5,188 test emails with both optional markers), AP:
 On all 15,829 test emails, general logistic regression AP 0.998833 vs.
 text 0.998690. PyTorch fusion minus text AP by seed: −0.000453, +0.001502,
 −0.000021 (mean +0.000343) — small and inconsistent. Thresholds maximize
-F1 on a validation slice and are fixed before test; a locally retrained
-classical suite reproduced the Colab AP values within 5.9e-05.
+F1 on a validation slice and are fixed before test; the local classical refit differed in AP by at most 0.000059 on the two clean
+headline cohorts and 0.001237 across all classical slices.
 
 ## Limitations and risks
 

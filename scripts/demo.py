@@ -21,12 +21,14 @@ EXAMPLE = {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", type=Path, default=Path("results/verified/classical_models.joblib"))
+    parser.add_argument("--models", type=Path, help="Path to an explicit classical model artifact")
     parser.add_argument("--message", type=Path, help="Local JSON with subject, body, sender and optional urls")
     args = parser.parse_args()
+    explicit_models = args.models is not None
+    args.models = args.models or Path("results/verified/classical_models.joblib")
     if not args.models.is_file():
         smoke = Path("results/verified/smoke/classical_models.joblib")
-        if smoke.is_file():
+        if not explicit_models and smoke.is_file():
             print(f"Full models not found at {args.models}; using smoke models {smoke} "
                   "(run the full classical suite to train the full artifact).", file=sys.stderr)
             args.models = smoke

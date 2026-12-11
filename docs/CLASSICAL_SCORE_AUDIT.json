@@ -1,0 +1,92 @@
+{
+  "benchmark_sha256": "4af3061dea592a41f8b68c2182e6b7074169f911851f42ca55a4db033b42fe41",
+  "local_model_sha256": "8d14fa1f7ccb9d710426bd1b64aa7b85f08712f1b254c2f8179df79a989254e2",
+  "rows": 110,
+  "compared": {
+    "average_precision": 92,
+    "roc_auc": 92
+  },
+  "largest_difference": {
+    "average_precision": {
+      "model": "stacked",
+      "scope": "source",
+      "source": "ling",
+      "scenario": "clean",
+      "local": 0.979609,
+      "colab": 0.978372
+    },
+    "roc_auc": {
+      "model": "fixed_mean",
+      "scope": "source",
+      "source": "spamassassin",
+      "scenario": "clean",
+      "local": 0.976318,
+      "colab": 0.976051
+    }
+  },
+  "max_absolute_delta": {
+    "average_precision": 0.001237,
+    "roc_auc": 0.000267
+  },
+  "headline_clean_ap_delta": 5.9e-05,
+  "common_cohort_bootstrap": {
+    "groups": 5042,
+    "rows": 5188,
+    "repeats": 1000,
+    "valid": 1000,
+    "seed": 41,
+    "general_minus_text_ap": -0.000454,
+    "percentile_95": [
+      -0.001004,
+      1.7e-05
+    ]
+  },
+  "excluded_group": 8,
+  "excluded": 1344,
+  "remaining": 14485,
+  "excluded_with_both_markers": 0,
+  "sensitivity": {
+    "text": {
+      "all": {
+        "average_precision": 0.998715,
+        "roc_auc": 0.998685,
+        "fp": 164,
+        "fn": 76
+      },
+      "excluding_largest": {
+        "average_precision": 0.998229,
+        "roc_auc": 0.998464,
+        "fp": 164,
+        "fn": 76
+      }
+    },
+    "general": {
+      "all": {
+        "average_precision": 0.998829,
+        "roc_auc": 0.998721,
+        "fp": 141,
+        "fn": 82
+      },
+      "excluding_largest": {
+        "average_precision": 0.998321,
+        "roc_auc": 0.998459,
+        "fp": 141,
+        "fn": 82
+      }
+    },
+    "stacked": {
+      "all": {
+        "average_precision": 0.998494,
+        "roc_auc": 0.998371,
+        "fp": 168,
+        "fn": 80
+      },
+      "excluding_largest": {
+        "average_precision": 0.99801,
+        "roc_auc": 0.998148,
+        "fp": 168,
+        "fn": 80
+      }
+    }
+  }
+}

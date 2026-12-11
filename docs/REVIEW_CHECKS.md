@@ -17,9 +17,11 @@ in the workspace and confirm each item before defending it.
   cross-split leakage (the verifier confirmed 0 exact canonical-text
   overlaps and group-disjoint splits). However, one ceas template family
   contributes a sixth of all test positives, which can skew the ceas slice
-  of the main test. A sensitivity run excluding this group was **not**
-  computed: the Colab export stores aggregate metrics, not per-message
-  scores, so AP cannot be recomputed from the reports alone.
+  of the main test. Removing that group from local classical predictions leaves 14,485
+  rows. Text AP changes from 0.998715 to 0.998229, general from 0.998829
+  to 0.998321 and stacking from 0.998494 to 0.998010. The group contains
+  no common-cohort rows. See `docs/CLASSICAL_SCORE_AUDIT.json`.
+
 
 ## 2. Flag and link-availability consistency
 
@@ -48,7 +50,7 @@ in the workspace and confirm each item before defending it.
 ## 4. Manual look at stored error samples (10 FP + 10 FN per model)
 
 Test-set reference (median text length 572 chars; `has_links` 0.428;
-`has_sender` 0.579). Samples are the first stored errors per class from
+`has_sender` 0.579). Samples are the highest-confidence errors per class from
 `results/verified/colab_full/classical.json`; texts below are the strictly
 redacted model input, truncated.
 
@@ -69,8 +71,7 @@ Examples examined (redacted text, truncated):
 - text FP, spamassassin, score 0.936: a celebrity-news snippet ("Quitting
   Music… Britney 'wants to quit music'") — tabloid/news wording.
 - text/general FN, enron, score ≈0.02: a long paper-review discussion
-  thread in informal/abbreviated style — long conversational positives are
-  the dominant text FN pattern (median 2,074 chars).
+  thread in informal/abbreviated style — this selected text FN sample has long messages (median 2,074 chars).
 - general FN, spamassassin, score 0.015: a mailing-list digest header block
   with no persuasive body text left after redaction.
 - stacked FP, ceas, score 0.978: an account-notification message ("Your
@@ -83,9 +84,9 @@ Examples examined (redacted text, truncated):
 
 Shared-evidence summary (10 samples per cell; treat as qualitative):
 
-- False negatives concentrate in long discussion/forward threads and in
+- The inspected false negatives include long discussion/forward threads and in
   bulk-newsletter templates whose visible text is benign after redaction.
-- False positives concentrate in forwards, news snippets and account
+- The inspected false positives include forwards, news snippets and account
   notifications — messages whose legitimate function mimics alert templates.
 - With n=10 per cell, rate differences (e.g. stacked FP `has_links` 0.90)
   are descriptive only.
@@ -96,8 +97,17 @@ The classical suite was retrained locally (Python 3.15.2, scikit-learn
 1.10.0; Colab used Python 3.13.18) into a temporary directory and its AP
 values compared with `results/verified/colab_full/classical.json`:
 
-- Link and sender specialists: **identical at 6 decimal places**.
-- Text/general/fusion rows (clean scenario): max |ΔAP| = **5.9e-05**.
+- A fresh `python -m scripts.check_classical_scores` compared local per-message
+  predictions to all 110 archived classical rows. Each rank metric is
+  defined on 92 rows. The other 18 agree on undefined status.
+- Across the two clean headline cohorts, maximum |ΔAP| is 0.000059.
+  Across all slices the maximum is **0.001237** (stacking on Ling).
+  Maximum |ΔROC-AUC| is **0.000267** (fixed mean on SpamAssassin).
+  These are differences between fits. Original Colab scores are unavailable.
+- Across 1,000 paired resamples of the 5,042 common-cohort groups, the
+  local general-minus-text AP difference was −0.000454 (95% percentile
+  interval −0.001004 to +0.000017). This interval conditions on the fitted
+  models. It does not account for retraining or shifts to new sources.
 - The locally trained artifact was copied to
   `results/verified/classical_models.joblib` (git-ignored; regenerate with
   `python -m scripts.run_grid --only classical`), which makes
@@ -109,5 +119,4 @@ values compared with `results/verified/colab_full/classical.json`:
 
 - [ ] Spot-check the excerpts above in the workspace and confirm the notes.
 - [ ] Confirm the source-label documentation wording (spam/phishing mix).
-- [ ] Decide whether to run the template-exclusion sensitivity analysis.
 - [ ] Record each member's checked items in the contribution statement.

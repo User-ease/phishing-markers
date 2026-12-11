@@ -10,8 +10,9 @@ from zipfile import ZipFile
 
 import pandas as pd
 
+from scripts.prepare_data import source_stats
 from src.models import ABLATIONS, BASELINE
-from src.robustness import SCENARIOS
+from src.robustness import SCENARIOS, source_holdouts
 from src.splits import canonical, check_splits, content_hash
 from src.train import load_benchmark
 
@@ -52,19 +53,18 @@ def verify_boundaries(report, benchmark):
     require(set(observed) == SOURCES and len(report["boundaries"]) == len(SOURCES),
             "Incomplete source holdout evaluation")
     checks = []
-    for source in sorted(SOURCES):
-        held = benchmark.loc[benchmark["src"].eq(source)]
-        remaining = benchmark.loc[benchmark["src"].ne(source)]
-        purged = remaining["group"].isin(held["group"])
+    for source, train, validation, held, purged in source_holdouts(benchmark):
         expected = observed[source]
         require(len(held) == expected["test"], f"{source}: holdout size")
         require(int(held["label"].sum()) == expected["test_positive"], f"{source}: holdout labels")
-        require(int(purged.sum()) == expected["purged_other_rows"], f"{source}: purged groups")
-        validation_size = len(remaining) - int(purged.sum()) - expected["train"]
-        require(validation_size > 0, f"{source}: validation set missing")
+        require(purged == expected["purged_other_rows"], f"{source}: purged groups")
+        require(len(train) == expected["train"], f"{source}: training size")
+        rows = [r for r in report["metrics"] if r["source"] == source]
+        for model in BASELINE:
+            thresholds = {r["threshold"] for r in rows if r["model"] == model}
+            require(len(thresholds) == 1, f"{source}: inconsistent {model} threshold")
         checks.append(dict(source=source, test=len(held), labels=int(held["label"].nunique()),
-                           purged=int(purged.sum()), train=expected["train"],
-                           inferred_validation=validation_size))
+                           purged=purged, train=len(train), inferred_validation=len(validation)))
     return checks
 
 
@@ -112,8 +112,10 @@ def verify_row(report, row, benchmark, test):
 
     fields = ("tp", "fp", "tn", "fn")
     tp, fp, tn, fn = (row[name] for name in fields)
-    if not scored or row["threshold"] is None:
-        require(all(row[k] is None for k in fields), f"{key}: undefined operating point")
+    require(type(row["threshold"]) in (float, int) and 0 <= row["threshold"] <= 1,
+            f"{key}: invalid validation threshold")
+    if not scored:
+        require(all(row[k] is None for k in (*fields, "accuracy", "precision", "recall", "f1", "fpr")), f"{key}: undefined operating point")
         return key
     require(all(isinstance(row[k], int) and row[k] >= 0 for k in fields), f"{key}: confusion counts")
     require(tp + fp + tn + fn == scored and tp + fn == positive, f"{key}: confusion count totals")
@@ -141,7 +143,7 @@ def verify_neural_report(report):
                 "Neural epoch or threshold mismatch")
     summaries = {(r["model"], r["scenario"], r["scope"]): r for r in report["summary"]}
     actual = pd.DataFrame(report["metrics"]).groupby(["model", "scenario", "scope"])
-    require(set(summaries) == set(actual.groups), "Missing neural means and seed deviations")
+    require(len(summaries) == len(report["summary"]) and set(summaries) == set(actual.groups), "Missing neural means and seed deviations")
     for key, rows in actual:
         require(len(rows) == 3 and set(rows["seed"]) == SEEDS, f"{key}: missing seeds")
         ap = rows["average_precision"].tolist()
@@ -181,6 +183,8 @@ def verify(archive, data):
     require(len(benchmark) == manifest["retained_rows"], "Wrong benchmark size")
     require(benchmark["group"].nunique() == manifest["groups"], "Wrong number of benchmark groups")
 
+    require(manifest["coverage"] == source_stats(benchmark), "Manifest source coverage mismatch")
+
     partitions = {name: rows for name, rows in benchmark.groupby("split")}
     require(set(partitions) == {"train", "validation", "test"}, "Unexpected split names")
     check_splits(*partitions.values())
@@ -189,18 +193,29 @@ def verify(archive, data):
     require(not shared.any(), "Identical canonical model text crosses benchmark splits")
     sizes = {name: len(rows) for name, rows in partitions.items()}
     test = partitions["test"]
-    scenario_count = len(SCENARIOS) - 1
-    expected_rows = {
-        "classical": (len(BASELINE) + len(ABLATIONS)) * (2 + test["src"].nunique())
-        + len(BASELINE) * scenario_count * 3,
-        "transfer": 2 * len(BASELINE) * len(SOURCES),
-        "neural": 2 * len(SEEDS) * (1 + len(SCENARIOS)),
+    clean_scopes = [("all_emails", None), ("both_markers", None),
+                    *(("source", source) for source in SOURCES)]
+    classical_keys = {(model, scope, source, "clean", None)
+                      for model in (*BASELINE, *ABLATIONS) for scope, source in clean_scopes}
+    for scenario in set(SCENARIOS) - {"clean"}:
+        for model in BASELINE:
+            classical_keys.update({(model, "all_emails", None, scenario, None),
+                                   (model, "affected", None, scenario, None),
+                                   (model, "affected", None, scenario + "_clean_reference", None)})
+    scopes = ("all_emails", "both_markers")
+    expected_keys = {
+        "classical": classical_keys,
+        "transfer": {(model, scope, source, "clean", None)
+                     for model in BASELINE for source in SOURCES for scope in scopes},
+        "neural": {(model, scope, None, scenario, seed)
+                   for model in NEURAL_MODELS for seed in SEEDS for scope in scopes
+                   for scenario in (SCENARIOS if model == "neural_fusion" else ("clean",))},
     }
     for name, report in reports.items():
         require(report["mode"] == "full" and report["input_sha256"] == checksum and
                 report["partition_sizes"] == sizes, f"{name}: run metadata")
         row_keys = [verify_row(name, row, benchmark, test) for row in report["metrics"]]
-        require(len(set(row_keys)) == len(row_keys) == expected_rows[name],
+        require(len(set(row_keys)) == len(row_keys) and {key[1:] for key in row_keys} == expected_keys[name],
                 f"{name}: missing or duplicate metric rows")
 
     verify_classical_errors(reports["classical"], test)
