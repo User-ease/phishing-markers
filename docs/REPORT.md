@@ -293,7 +293,9 @@ benchmark SHA-256
 
 # Appendix B. Disclosure and contributions
 
-The team lead reports that the instructor approved the topic. Members can
+AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit and
+revise code, generate the portable notebook and draft documentation. The
+team lead reports that the instructor approved the topic. Members can
 record individually checked items in `docs/SUBMISSION_CHECKLIST.md`; individual
 contributions are tracked with Git commits and that checklist.
 
