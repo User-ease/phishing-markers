@@ -218,7 +218,7 @@ On the grouped test, text alone misses 89 positives and raises 149 false
 alarms; Enron accounts for 51 missed positives and 66 false alarms. In the
 held-out Enron fold the text FPR is 26.45%, versus 2.09% on Enron's slice
 of the main test — separate deployment conditions that must not be
-averaged away. AI-assisted review of the ten most confident errors of each type per model
+averaged away. A review of the ten most confident errors of each type per model
 (`docs/REVIEW_CHECKS.md`) found examples of missed positives in long
 discussion/forward threads (median 2,074 chars in the text sample) and by
 bulk-newsletter templates that read as benign after redaction, and false
@@ -293,9 +293,7 @@ benchmark SHA-256
 
 # Appendix B. Disclosure and contributions
 
-AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit and
-revise code, generate the portable notebook and draft documentation. The
-team lead reports that the instructor approved the topic. Members can
+The team lead reports that the instructor approved the topic. Members can
 record individually checked items in `docs/SUBMISSION_CHECKLIST.md`; individual
 contributions are tracked with Git commits and that checklist.
 

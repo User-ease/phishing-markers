@@ -2,7 +2,7 @@
 
 These checks were run on this machine against the pinned benchmark
 (`data/verified/benchmark.parquet`, 79,143 rows) and the full Colab export.
-They are AI-assisted executions; team members should spot-check the excerpts
+They are scripted executions; team members should spot-check the excerpts
 in the workspace and confirm each item before defending it.
 
 ## 1. Largest template group

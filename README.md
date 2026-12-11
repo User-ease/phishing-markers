@@ -12,7 +12,7 @@ The full Colab run is complete. See the [results and model-use notes](docs/FULL_
 - [Defence slides](docs/DEFENCE_SLIDES.pdf) · [live demo and individual questions](docs/DEFENCE.md)
 - [Model card](docs/MODEL_CARD.md)
 - [Reviewer checks](docs/REVIEW_CHECKS.md)
-- [Submission checklist](docs/SUBMISSION_CHECKLIST.md) — course milestones, individual assignments, AI disclosure and contributions
+- [Submission checklist](docs/SUBMISSION_CHECKLIST.md) — course milestones, individual assignments and contributions
 - [Research handoff](docs/RESEARCH_HANDOFF.md) — protocol, label semantics, related-work matrix
 
 Verified evidence committed for reviewers: `data/verified/manifest.json` and

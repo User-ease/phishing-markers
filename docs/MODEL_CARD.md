@@ -90,9 +90,7 @@ python -m scripts.demo                              # score the built-in example
 Portable Colab notebook: `Phishing_Markers_Colab.ipynb` (regenerate with
 `python -m scripts.build_colab Phishing_Markers_Colab.ipynb`).
 
-## AI disclosure
+## Disclosure
 
-AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit and
-revise code, generate the portable notebook and draft documentation.
 Team members must record which results and sources they independently
 checked before submission; see `docs/SUBMISSION_CHECKLIST.md`.

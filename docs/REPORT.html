@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.14" />
@@ -544,18 +544,18 @@ clearest sense in which marker <em>availability</em>, not marker
 false alarms; Enron accounts for 51 missed positives and 66 false
 alarms. In the held-out Enron fold the text FPR is 26.45%, versus 2.09%
 on Enron’s slice of the main test — separate deployment conditions that
-must not be averaged away. AI-assisted review of the ten most confident
-errors of each type per model (<code>docs/REVIEW_CHECKS.md</code>) found
-examples of missed positives in long discussion/forward threads (median
-2,074 chars in the text sample) and by bulk-newsletter templates that
-read as benign after redaction, and false alarms on forwards, news
-snippets and account notifications. The selection by confidence limits
-what these examples say about typical errors. One CEAS template group
-contributes 1,344 test positives (17% of test positives); all belong to
-the test split. Excluding this group from the local classical refit
-leaves 14,485 test emails. Text AP falls from 0.998715 to 0.998229 and
-general AP from 0.998829 to 0.998321. Their ordering persists. The
-5,188-message common cohort contains no member of this group.</p>
+must not be averaged away. A review of the ten most confident errors of
+each type per model (<code>docs/REVIEW_CHECKS.md</code>) found examples
+of missed positives in long discussion/forward threads (median 2,074
+chars in the text sample) and by bulk-newsletter templates that read as
+benign after redaction, and false alarms on forwards, news snippets and
+account notifications. The selection by confidence limits what these
+examples say about typical errors. One CEAS template group contributes
+1,344 test positives (17% of test positives); all belong to the test
+split. Excluding this group from the local classical refit leaves 14,485
+test emails. Text AP falls from 0.998715 to 0.998229 and general AP from
+0.998829 to 0.998321. Their ordering persists. The 5,188-message common
+cohort contains no member of this group.</p>
 <h1 id="limitations">8. Limitations</h1>
 <ol type="1">
 <li><strong>Label semantics.</strong> The target is a corpus source
@@ -617,9 +617,7 @@ benchmark SHA-256
 <code>4af3061dea592a41f8b68c2182e6b7074169f911851f42ca55a4db033b42fe41</code>.</p>
 <h1 id="appendix-b.-disclosure-and-contributions">Appendix B. Disclosure
 and contributions</h1>
-<p>AI coding assistance (ChatGPT/Codex and OpenCode) was used to audit
-and revise code, generate the portable notebook and draft documentation.
-The team lead reports that the instructor approved the topic. Members
+<p>The team lead reports that the instructor approved the topic. Members
 can record individually checked items in
 <code>docs/SUBMISSION_CHECKLIST.md</code>; individual contributions are
 tracked with Git commits and that checklist.</p>

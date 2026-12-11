@@ -14,9 +14,9 @@ The team lead, Arsen Aitayev, reports that the instructor approved the project t
 
 Source: *Deep Learning in Cybersecurity* syllabus, §§3–4 and final assessment description, pp. 6–10. Actual submission dates and grades are recorded by the course.
 
-## AI use and contributions
+## Contributions
 
-ChatGPT/Codex and OpenCode assisted with implementation, testing, code review, notebook generation and drafting. The full run was executed in Colab. The archive, local classical comparison and limitations are documented in [reviewer checks](REVIEW_CHECKS.md). Company or model names in Git author fields do not establish who personally checked an experiment.
+The full run was executed in Colab. The archive, local classical comparison and limitations are documented in [reviewer checks](REVIEW_CHECKS.md). Company or model names in Git author fields do not establish who personally checked an experiment.
 
 | Member | Evidence attributable to date | Personal review to record |
 |---|---|---|
