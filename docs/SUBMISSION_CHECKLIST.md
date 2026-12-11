@@ -4,7 +4,7 @@ The team lead, Arsen Aitayev, reports that the instructor approved the project t
 
 | Assessment | Week | Evidence in this repository |
 |---|---:|---|
-| A1 · Data preparation and MLP-based intrusion detection | 2 | The project has an email MLP. A network intrusion detection experiment and separate A1 report are unverified. |
+| A1 · Data preparation and MLP-based intrusion detection | 2 | The project has an email MLP; the A1 network experiment is completed in `assignments/a1/A1_Aitayev_Ekhlakov_Suyundik.ipynb` (executed end to end, Restart & Run All, no errors), and the same notebook plus an HTML export is submitted on Moodle. |
 | A2 · CNN for phishing URLs and LSTM/GRU for logs | 4 | Separate URL and log sequence experiments, classical comparisons and their error analysis are unverified. |
 | Midterm · Project milestone 1 | 5 | Research question, seven-paper matrix, data, grouped splits and classical baseline in the [handoff](RESEARCH_HANDOFF.md) and [report](REPORT.md). |
 | A3 · Autoencoder, Transformer and model explainability | 7 | Network anomaly detection, URL Transformer, calibration and the separate A3 report are unverified. |
